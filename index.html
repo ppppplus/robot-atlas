@@ -1600,6 +1600,25 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     ],
     "repo": "https://github.com/amazon-far/Ora",
     "note": "按原生策略的执行方式归类。Ora 利用回合内的观测与动作历史自主纠偏（X3），由同一神经策略直接生成底层动作（Y1）。执行时也可接受人或外部模型的语言指导。Agentic DAgger 在仿真中收集纠偏轨迹用于后续训练，不能据此推断部署时会跨回合更新权重。"
+  },
+  {
+    "id": 97,
+    "name": "HIL-SERL",
+    "title": "Precise and Dexterous Robotic Manipulation via Human-in-the-Loop Reinforcement Learning",
+    "authors": "Jianlan Luo, Charles Xu, Jeffrey Wu, Sergey Levine",
+    "year": "2024",
+    "source": "arXiv:2410.21845",
+    "url": "https://arxiv.org/abs/2410.21845",
+    "alias": "Human-in-the-Loop Reinforcement Learning / 人在回路 / 人工接管 / 在线强化学习 / RLPD",
+    "summary": "机器人自主操作时，人可以接管并纠正动作。学习器从示范和在线交互两个回放池等量采样，更新视觉控制策略，再将新策略发回机器人。",
+    "positions": [
+      {
+        "code": "14t",
+        "label": "HIL-SERL"
+      }
+    ],
+    "repo": "https://github.com/rail-berkeley/hil-serl",
+    "note": "按论文第 3.2 节的真机在线训练流程归类。跨回合复用经验并更新策略权重是归入 X4 的依据，单次人工接管只影响当下的执行。视觉策略直接输出控制动作，归入 Y1。"
   }
 ]
 </script>
