@@ -1619,6 +1619,339 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     ],
     "repo": "https://github.com/rail-berkeley/hil-serl",
     "note": "按论文第 3.2 节的真机在线训练流程归类。跨回合复用经验并更新策略权重是归入 X4 的依据，单次人工接管只影响当下的执行。视觉策略直接输出控制动作，归入 Y1。"
+  },
+  {
+    "id": 98,
+    "name": "ReSET + Fast-RUA",
+    "title": "Smoke Before Fire: Sequential VLA Failure Detection for Timely Robot-Use Agent Intervention",
+    "authors": "Guiyi Wu, Zhuzi Cheng, Siyuan Xu",
+    "year": "2026",
+    "source": "arXiv:2612.24820",
+    "url": "https://arxiv.org/abs/2612.24820",
+    "alias": "接管 ReSET / Smoke Before Fire",
+    "summary": "从连续动作块的变化积累失败证据，报警后由 Fast-RUA 通过 Python 沙盒调用运动基元短暂接管，再交还原策略。",
+    "positions": [
+      {
+        "code": "23tc",
+        "label": "ReSET + Fast-RUA"
+      }
+    ],
+    "note": "论文表 3 的 LIBERO-10 实验中，MiniMax-M4 配置的 50 对报警样本成功率从 20% 升至 46%，其中挽救 19 次、损失 6 次。分母限于报警样本，微波炉门任务出现负收益。"
+  },
+  {
+    "id": 99,
+    "name": "AtomHarness",
+    "title": "AtomHarness: Atomic-Level Harnessing for Efficient Agentic Robots",
+    "authors": "Wenrui Bao, Anh Dao, Chetan Choudhary, Huanrui Yang, Di Wu, Yuzhang Shang",
+    "year": "2026",
+    "source": "arXiv:2612.22959",
+    "url": "https://arxiv.org/abs/2612.22959",
+    "alias": "调度",
+    "summary": "把任务拆成效果可检查的短动作，在解析基元和冻结的 VLA 间分配执行，失败才调用语言模型恢复。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "AtomHarness"
+      }
+    ],
+    "note": "论文在 LIBERO-PRO 和 RoboTwin 2.0 上相对冻结 π0.5 分别提高 48.0 和 15.8 个百分点。按无需微调的混合执行系统归类。"
+  },
+  {
+    "id": 100,
+    "name": "Emerge-ICL",
+    "title": "Emerge-ICL: A Unified Interaction Context for Robot Use Agent System",
+    "authors": "Ziyang Chen, Longfei Li, Fan Du, Qingchi Yu, Xinrun Xu, Bin Qian, Lu Enqiao, Du Qiang, Zhirui Fang, Shuyan Li, Weijian Deng, Xiu Li",
+    "year": "2026",
+    "source": "arXiv:2612.22199",
+    "url": "https://arxiv.org/abs/2612.22199",
+    "alias": "调度 RUA-ICL",
+    "summary": "将 VLA 建议路径画到图像上，结合参考示例、已执行动作和结果检查当前计划。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "Emerge-ICL"
+      }
+    ],
+    "note": "摘要称 RUA-ICL。两个模型均冻结，适应依赖上下文。十项 RoboDojo 任务的平均进度为 69.90，对照为 62.60。"
+  },
+  {
+    "id": 101,
+    "name": "TurboRUA",
+    "title": "Think Faster, Act Better: Scaling Down Tool-Free Robot-Use Agents",
+    "authors": "Dengming Zhang, Jun-Tao Tang, Kengyi Wang, Xiru Hu, Chenyu Wang, Minghao Liu, Enrong Xie, Yilin Yang, Mingda Chen",
+    "year": "2026",
+    "source": "arXiv:2612.21840",
+    "url": "https://arxiv.org/abs/2612.21840",
+    "alias": "直接控制 Think Faster Act Better",
+    "summary": "4B 模型在多轮观察中直接输出末端平移、欧拉角增量和夹爪命令，无需外部感知工具。",
+    "positions": [
+      {
+        "code": "33t",
+        "label": "TurboRUA"
+      }
+    ],
+    "note": "按附录中的显式几何动作接口归入 Y3，不标代码。LIBERO 平均成功率 74.7%，与已有 PEAR 对照时应同时核对训练和延迟条件。",
+    "repo": "https://github.com/Littleor/TurboRUA"
+  },
+  {
+    "id": 102,
+    "name": "ReCaP Hybrid",
+    "title": "ReCaP: Resumable Code as Policy with On-Demand LLM Recovery",
+    "authors": "Sreevatsank Kadaveru, Ushasi Ghosh, Dinesh Bharadia",
+    "year": "2026",
+    "source": "arXiv:2612.17848",
+    "url": "https://arxiv.org/abs/2612.17848",
+    "alias": "接管",
+    "summary": "编译后的控制程序由代码监控器看护，遇到异常时请求语言模型恢复，再接续执行。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "ReCaP Hybrid"
+      }
+    ],
+    "note": "与 π*0.6 的 RECAP 同名近似但机制不同。按单次运行中的恢复归类，比较成本时应计入前期程序生成开销。"
+  },
+  {
+    "id": 103,
+    "name": "Self-Shot",
+    "title": "Self-Shot In-Context Learning for Robot-Use Agents",
+    "authors": "Qihao Zhao, Zeyang Guan, Yangyu Huang, Yalun Dai, Lingao Xiao, Rui Gong, Haozhe Du, Xuehui Yu, Hao Li, Yunqi Cao, Luming Zhan, Ye Lu, Haowen Bai, Scarlett Li, Kim-Hui Yap",
+    "year": "2026",
+    "source": "arXiv:2612.20074",
+    "url": "https://arxiv.org/abs/2612.20074",
+    "alias": "经验复用",
+    "summary": "从跨回合的执行记录中提取成功步骤，将前后图像和实际动作拼成可替换的示范，供后续尝试使用。",
+    "positions": [
+      {
+        "code": "24f",
+        "label": "Self-Shot"
+      }
+    ],
+    "note": "冻结模型，复用显式示范。GPT-6.2 Astra 中等推理配置在 RoboDojo 全部 42 项上的平均进度分从 40.9 升到 53.8。该指标不是成功率。"
+  },
+  {
+    "id": 104,
+    "name": "RTGR",
+    "title": "RTGR: Request, Teach, Ground, and Reuse for Agentic Robot Skill Learning through Kinesthetic Teaching",
+    "authors": "Wonjun Jo, Yohan Park, Nam Hyeon-Woo, In So Kweon, Tae-Hyun Oh",
+    "year": "2026",
+    "source": "arXiv:2612.20904",
+    "url": "https://arxiv.org/abs/2612.20904",
+    "alias": "经验复用",
+    "summary": "机器人在困难片段请求人手把手示教，将实测运动关系转成可复用技能代码，验证后保存。",
+    "positions": [
+      {
+        "code": "34fc",
+        "label": "RTGR"
+      }
+    ],
+    "note": "真机验证涉及新摆放位置和新物体。复用的是代码，区别于 HIL-SERL 借人工纠偏更新模型参数。"
+  },
+  {
+    "id": 105,
+    "name": "SpecRUA",
+    "title": "SpecRUA: Speculative Robot-Use Agents",
+    "authors": "Yu-Yang Qian, Xinghao Xie, Yuanbo Yang, Lanxiang Hu, Shaoxiong Duan, Hao Zhang, Peng Zhao",
+    "year": "2026",
+    "source": "arXiv:2612.14929",
+    "url": "https://arxiv.org/abs/2612.14929",
+    "alias": "推理加速",
+    "summary": "推理过程中预取只读工具结果，机器人运动期间预备下一阶段调用，获得新观测后再完成。",
+    "positions": [
+      {
+        "code": "33f",
+        "label": "SpecRUA"
+      }
+    ],
+    "note": "按固定目标模型和草稿模型协同调用工具的配置归类。论文中最多 19% 的端到端延迟降幅来自仿真中的时间估算。"
+  },
+  {
+    "id": 106,
+    "name": "Bayesian-RUA",
+    "title": "Bayesian-RUA: Posterior-Guided Epistemic Control Across Robot-Use Agents",
+    "authors": "Xiaojun Wu, Cehao Yang, Chengjin Xu, Jia Li, Jian Guo",
+    "year": "2026",
+    "source": "arXiv:2612.22791",
+    "url": "https://arxiv.org/abs/2612.22791",
+    "alias": "感知校准 B-AWR",
+    "summary": "用贝叶斯方法处理深度漂移、跟踪失败并触发腕部视角复核。",
+    "positions": [
+      {
+        "code": "33dc",
+        "label": "Bayesian-RUA"
+      }
+    ],
+    "note": "第一阶段用无需训练的控制层做深度校准和失败跟踪，第二阶段可选用 B-AWR 蒸馏。双态标记涵盖这两种配置。",
+    "repo": "https://github.com/DataArcTech/Bayesian-RUA"
+  },
+  {
+    "id": 107,
+    "name": "Emerge-Harness",
+    "title": "Emerge-Harness: Harnessing Skill-Specialized VLA for Robot Use Agent System",
+    "authors": "Peixuan Song, Qingchi Yu, Yezhen Wang, Ruping Chen, Samith Va, He Yin, Bin Qian, Fan Du, Xinrun Xu, Zhe Li, Zhirui Fang, Ziwei Wang, Weijian Deng, Xiu Li",
+    "year": "2026",
+    "source": "arXiv:2612.22178",
+    "url": "https://arxiv.org/abs/2612.22178",
+    "alias": "技能学习 Skill4Harness",
+    "summary": "主智能体调用分技能训练的 VLA 专家，回收技能片段用于针对性改进。",
+    "positions": [
+      {
+        "code": "23t",
+        "label": "Emerge-Harness · 调度"
+      },
+      {
+        "code": "24t",
+        "label": "Emerge-Harness · 更新"
+      }
+    ],
+    "note": "论文中系统也称 Skill4Harness。X3 表示回合内选择、验证和切换技能，X4 表示收集执行片段后分轮更新对应的 LoRA 专家。共享主干保持冻结。"
+  },
+  {
+    "id": 108,
+    "name": "Fast Monitor, Slow Agent",
+    "title": "Fast Monitor, Slow Agent: Learning Phase-Aware Monitors for Robot Code Policies via Dynamically Stratified GRPO",
+    "authors": "Chen Chen, Jiawei An, Jun Ma, Jinming Ma, Haiyi Liu, Shiyi Chen, Haiyan Mao, Chun Zhang, Minglei Li",
+    "year": "2026",
+    "source": "arXiv:2612.26338",
+    "url": "https://arxiv.org/abs/2612.26338",
+    "alias": "监控 FMSA",
+    "summary": "轻量监控器按阶段判断是否暂停，由代码智能体决定继续、修复或终止。",
+    "positions": [
+      {
+        "code": "23tc",
+        "label": "FMSA"
+      }
+    ],
+    "note": "按 ASPIRE 闭环仿真归类。27B 监控器触发暂停，代码智能体决定恢复或改写程序。9B 的离线干预召回率不代表闭环任务成功率。"
+  },
+  {
+    "id": 109,
+    "name": "Glancer",
+    "title": "Done or Gone Wrong, at a Glance: An Online Judge for Closed-Loop Embodied Agents",
+    "authors": "Xudong Li, Wenqi Guo, Yingxiang Xu, Xueyuan Wei, Kaiwen Song, Xijie Yang, Junting Dong, Haoyu Guo, Chunhua Shen, Mulin Yu, Tao Lu",
+    "year": "2026",
+    "source": "arXiv:2612.24607",
+    "url": "https://arxiv.org/abs/2612.24607",
+    "alias": "监控",
+    "summary": "4B 视觉判别器同时估计子任务是否完成和执行是否出错。",
+    "positions": [
+      {
+        "code": "23tc",
+        "label": "Glancer"
+      }
+    ],
+    "note": "取论文第 4.5.1 节与 CaP-X 联动的配置。模型报警后，智能体核查视频和 Python 程序，选择继续或改写。每次检查的耗时不等于整个控制周期。",
+    "repo": "https://github.com/Jackie-Li-0228/Glancer"
+  },
+  {
+    "id": 110,
+    "name": "Uni-MapX",
+    "title": "Uni-MapX: Metric Point Clouds as Shared State for Robot-Use Agents",
+    "authors": "Zhaolin Sun, Fengyu Yang, Sifan Zhou, Ziyao Zeng, Zhi Tao, Zequn Qin, Hanbin Zhao, Hui Qian, Alex Wong",
+    "year": "2026",
+    "source": "arXiv:2612.22483",
+    "url": "https://arxiv.org/abs/2612.22483",
+    "alias": "空间状态 Uni-StereoX",
+    "summary": "由腕部 RGB 相机运动在线建立度量点云，规划器和控制器共用该空间状态。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "Uni-MapX"
+      }
+    ],
+    "note": "规划器通过 Python 查询点云并调用控制器。Uni-MapX 与摘要中的 Uni-StereoX 对应同一条 arXiv 记录。"
+  },
+  {
+    "id": 111,
+    "name": "RehearseBot",
+    "title": "RehearseBot: Specification-Grounded Rehearsal in Physical Sandboxes for Agentic Manipulation",
+    "authors": "Jixin Yan, Simon Sinong Zhan, Yiyan Peng, Feishi Wang, Changhe Chen, Xiangyu Shi, Philip Wang, Ruohan Zhang, Manling Li, Qi Zhu",
+    "year": "2026",
+    "source": "arXiv:2612.24939",
+    "url": "https://arxiv.org/abs/2612.24939",
+    "alias": "执行前验证",
+    "summary": "重建场景供机器人在物理沙盒中预演程序，核查任务与安全条件，再决定是否执行。",
+    "positions": [
+      {
+        "code": "34fc",
+        "label": "RehearseBot"
+      }
+    ],
+    "note": "取按任务条件保存和检索成功修复方案的技能库。跨回合复用是系统设计，论文未单独量化技能复用的增益。"
+  },
+  {
+    "id": 112,
+    "name": "Phycoder",
+    "title": "Phycoder: Physical Coding Model via Efficient Reinforcement Learning for Generalizable and Native Robot-Use",
+    "authors": "Xvyuan Liu, Honglin Zhang, Zhiheng Zheng, Zhaolu Wang, Zhuohang Li, Jingbo Xu, Yuwei Du, Jianjie Fang, Xin Zhang, Rongze Tang, Wentao Jiang, Zinuo Zhang, Changxi Wen, Xinchang Zhang, Zekai Chen, Lihong Wang, Liangwei Qin, Yiping Ma, Shuohang Zhang, Haisheng Su, Fengli Xu, Chen Gao, Wei Wu, Yong Li",
+    "year": "2026",
+    "source": "arXiv:2612.15470",
+    "url": "https://arxiv.org/abs/2612.15470",
+    "alias": "训练 SPARK",
+    "summary": "利用仿真二元奖励学习多轮物理代码控制，处理轨迹分支。",
+    "positions": [
+      {
+        "code": "33tc",
+        "label": "Phycoder"
+      }
+    ],
+    "note": "按多轮代码执行配置归类。模型将观测转为可执行的六自由度运动片段，利用执行反馈继续生成动作。SPARK 是其强化学习训练框架。"
+  },
+  {
+    "id": 113,
+    "name": "PACE",
+    "title": "Loss Goes Down, the Robot Picks the Wrong Bowl: Embodied Priors Make Coding Agents Lifelong Robot Learners",
+    "authors": "Zirui Li, Zhiqi Mao, Kuiyu Chen, Zhi Hou, Yangang Ren, Dongming Wu, Qihang Huang, Ziwei Liu, Chen Lv",
+    "year": "2026",
+    "source": "arXiv:2612.14682",
+    "url": "https://arxiv.org/abs/2612.14682",
+    "alias": "持续学习 Prior-guided Agentic Continual Embodied learning",
+    "summary": "把操作阶段、反事实诊断等先验做成工具，帮助编程智能体诊断持续学习中的遗忘。",
+    "positions": [
+      {
+        "code": "14t",
+        "label": "PACE"
+      }
+    ],
+    "note": "按 π0.5 跨任务更新的配置归类。编程智能体用诊断工具设计回放规则，执行动作的仍是经过持续微调的神经策略。"
+  },
+  {
+    "id": 114,
+    "name": "SPAR",
+    "title": "Scaling Native Robot Control in Foundation Models from Pre-Training to Real-Time Deployment",
+    "authors": "Manyuan Zhang, Pingrui Zhang, Jinjia Lin, Guanglu Wan, Jie Hu",
+    "year": "2026",
+    "source": "arXiv:2612.22941",
+    "url": "https://arxiv.org/abs/2612.22941",
+    "alias": "训练",
+    "summary": "将真实轨迹和仿真经验转成多轮动作对话，贯通预训练、微调、强化学习和边缘推理。",
+    "positions": [
+      {
+        "code": "33t",
+        "label": "SPAR"
+      }
+    ],
+    "note": "按原生位姿控制接口归类。模型用 JSON 表示相对末端位姿目标，支持显式推理与直接输出。结构化动作参数不等同于可执行程序。",
+    "repo": "https://github.com/manyuan97/spar"
+  },
+  {
+    "id": 115,
+    "name": "Nav-RUA",
+    "title": "Nav-RUA: A Robot-Use Agent for Generalized Navigation Tasks",
+    "authors": "Lei Zhang",
+    "year": "2026",
+    "source": "arXiv:2612.20497",
+    "url": "https://arxiv.org/abs/2612.20497",
+    "alias": "导航 Persistent Scene Atlas",
+    "summary": "通过可重载的场景地图跨任务保存空间信息。",
+    "positions": [
+      {
+        "code": "34f",
+        "label": "Nav-RUA"
+      }
+    ],
+    "note": "导航扩展。此处标记跨任务重载场景地图的配置。论文还报告了每回合清空地图的零样本评测，该评测不能单独证明跨回合记忆的收益。",
+    "repo": "https://github.com/leilegelei1/nav-rua"
   }
 ]
 </script>
