@@ -26,8 +26,8 @@ GitHub Pages 从 `main` 分支根目录发布。网页上的编辑仅保存在�
 
 每个位置包含 `code` 和 `label`。编码按 Y、X、适配方式、可选代码标志排列。`f` 表示冻结免训练，`t` 表示专用后训练，`d` 表示双态，末尾 `c` 表示代码载体。空数组表示补充资料。
 
-Ora 保留编号 96，唯一位置为右下角 X4 × Y1。区分原生控制、语言指导和仿真纠偏训练，图中仅标记 Agentic DAgger。
+[Ora](https://ora-omni.github.io/)（编号 96）按原生策略归入 X3 × Y1。模型能在同一回合内识别抓取失败并重试，直接生成底层动作。Agentic DAgger 属于仿真训练流程，详情中单独说明。
 
 ```json
-[{"code":"14t","label":"Ora · Agentic DAgger"}]
+[{"code":"13t","label":"Ora"}]
 ```

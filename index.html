@@ -52,7 +52,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
 <div class="legend spread"><div class="flex"><b>适配方式</b><button data-filter="f"><i class="dot f"></i>冻结免训练</button><button data-filter="t"><i class="dot t"></i>专用后训练</button><button data-filter="d"><i class="dot d"></i>双态</button><span class="sep"></span><button data-filter="c"><span class="code">&lt;/&gt;</span>代码载体</button></div><div id="result" aria-live="polite"></div></div>
 <div id="mapArea">
 <div class="board" id="board"></div>
-<div class="cap spread"><div>点选行列或格子标题筛选，点击方法查看详情。跨格工作在文献表中只计一次。</div><button class="spot" id="feature"><b>✦</b> 查看 Ora 的 Agentic DAgger <span data-icon="right"></span></button></div>
+<div class="cap spread"><div>点选行列或格子标题筛选，点击方法查看详情。跨格工作在文献表中只计一次。</div><button class="spot" id="feature"><b>✦</b> 查看 Ora 的回合内纠偏 <span data-icon="right"></span></button></div>
 </div>
 <section id="library"><div class="spread tablehead">
 <div class="flex"><h2>文献表</h2><span class="count" id="n"></span></div>
@@ -1589,17 +1589,17 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "authors": "Amazon FAR, UC Berkeley, Carnegie Mellon University",
     "year": "2026",
     "source": "项目主页",
-    "url": "https://ora-omni.github.io/#dagger",
+    "url": "https://ora-omni.github.io/",
     "alias": "Ora / Agentic DAgger / ROMA",
-    "summary": "在仿真中，外部模型用语言指导纠偏，Ora 自行生成恢复动作。团队将恢复轨迹用于后续训练。",
+    "summary": "Ora 在同一序列中交替处理视觉观测、语言推理和机器人动作。它能在同一回合内发现抓取失败，调整动作并重试。",
     "positions": [
       {
-        "code": "14t",
-        "label": "Ora · Agentic DAgger"
+        "code": "13t",
+        "label": "Ora"
       }
     ],
     "repo": "https://github.com/amazon-far/Ora",
-    "note": "这里按 Agentic DAgger 的训练流程归类。原生 Ora 将推理和机器人动作交织在同一序列中，执行期间也能接收外部语言指导。仿真纠偏数据用于后续训练，尚不足以证明真机会在部署中持续自主更新。"
+    "note": "按原生策略的执行方式归类。Ora 利用回合内的观测与动作历史自主纠偏（X3），由同一神经策略直接生成底层动作（Y1）。执行时也可接受人或外部模型的语言指导。Agentic DAgger 在仿真中收集纠偏轨迹用于后续训练，不能据此推断部署时会跨回合更新权重。"
   }
 ]
 </script>
