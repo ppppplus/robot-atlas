@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人控制范式图谱 · 具身操作</title>
+<style>
+:root{--ink:#12233c;--sub:#596c82;--rule:#dce4ed;--fog:#f5f8fc;--brand:#124c9c;--navy:#102843;--green:#08746d;--purple:#6d41b7;--blue:#2457b6;--pad:clamp(16px,2.4vw,46px);color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--fog);color:var(--ink);font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{display:inline-flex;gap:7px;align-items:center;justify-content:center;border:0;background:none;padding:0;white-space:nowrap}a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}button:hover{color:var(--brand)}:focus-visible{outline:3px solid #689ce9;outline-offset:3px}svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}small{font-size:12px}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+.wrap{max-width:1960px;margin:auto;padding:0 var(--pad)}.flex,.spread,.actions{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.wrapline{flex-wrap:wrap}.muted{color:var(--sub)}.eyebrow{font:600 11px/1.35 'Segoe UI',sans-serif;letter-spacing:2px;color:#547089}
+header{background:white;border-bottom:1px solid var(--rule)}header:before{content:'';display:block;height:4px;background:linear-gradient(90deg,#255ed5,#6b42b9 25%,#018776 48%,#dc8d16 72%,#c5384c)}.mast{min-height:88px;gap:15px}.logo{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;transform:skewY(-9deg);width:39px;margin:0 5px 0 2px}.logo b{height:10px;border-radius:2px;background:var(--green)}.logo b:nth-child(n+4){background:var(--purple)}.logo b:nth-child(n+7){background:var(--blue)}.logo b:nth-child(3n+2){opacity:.72}.logo b:nth-child(3n){opacity:.36}
+h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{font-size:21px;letter-spacing:-.4px}.btn,select,input,textarea,.search{border:1px solid #d0dce8;border-radius:8px;background:white;padding:8px 13px;line-height:21px;min-height:39px;max-width:100%}.btn{font-weight:550}.btn:hover{background:#f1f6fc;border-color:#93b1d1}.primary,.primary:hover{background:var(--navy);border-color:var(--navy);color:white}.primary:hover{background:#214a73}.plain{color:var(--sub);gap:5px;padding:6px 5px}.compact{font-size:13px;min-height:32px;padding:5px 10px}.tally{padding:0 16px 0 22px;border-left:1px solid var(--rule);margin-left:10px;color:var(--sub);font-size:13px}.tally strong{font-size:21px;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}.tally span{margin-right:19px}
+.tools{padding:15px 0 11px;flex-wrap:wrap}.search{display:flex;align-items:center;gap:9px;flex:1;min-width:220px;max-width:420px;padding:0 12px;color:var(--sub)}.search input{outline:0;border:0;background:transparent;padding:6px 0;flex:1;min-width:0;color:var(--ink)}.search:focus-within{border-color:#457bcc;box-shadow:0 0 0 3px #4079d41a}.tools select{font-size:13px;padding-left:10px}.tools .end{margin-left:auto}.switch{padding:3px;border-radius:9px;border:1px solid var(--rule);background:#e7edf4;gap:2px;display:flex}.switch button{padding:6px 14px;border-radius:6px;font-weight:600;font-size:13px;color:#49617a}.switch .on{background:white;box-shadow:0 1px 4px #13264918;color:var(--navy)}.search kbd{font:12px monospace;border:1px solid var(--rule);padding:0 6px;border-radius:4px}
+.legend{padding:0 0 10px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.legend .flex{gap:15px}.legend button,.scheme{gap:6px;font-size:13px;color:#465c75;display:inline-flex;align-items:center}.legend button{padding:4px 1px}.legend .active{color:#153b7b;font-weight:700;box-shadow:inset 0 -2px #326bc3}.dot{display:inline-block;width:10px;height:10px;border:1.8px solid currentColor;border-radius:50%;flex:none}.dot.t{background:currentColor}.dot.d{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.code{font:700 12px monospace;letter-spacing:-1px}.legend .code{font-size:14px}.legend b{color:var(--ink)}.hint{font-size:12px;color:#607188}
+.scroll{overflow:auto}.board{--gap:7px;display:grid;gap:var(--gap);grid-template-columns:minmax(135px,.65fr) 1.16fr 1.32fr 1.94fr 1.29fr;min-width:1100px}.axis,.corner,.side,.cell{border-radius:10px}.corner{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;color:var(--sub);font-size:13px;font-weight:600;padding-left:11px}.axis{display:flex;flex-direction:column;gap:1px;padding:10px 6px;background:var(--x);color:white;font-weight:600;font-size:clamp(14px,1.03vw,18px);line-height:1.48}.axis:hover,.axis.sel,.side:hover,.side.sel{color:white;box-shadow:inset 0 0 0 3px #ffffffb3;filter:brightness(.92)}.axis small{font-weight:400;opacity:.94;font-size:clamp(11px,.85vw,14px)}.axis b{margin-right:7px;font:700 14px Consolas,monospace}.y3{--row:var(--green);--bg:#eaf7f4;--border:#b6dfd7;--light:#d2eee7;--dark:#075b55}.y2{--row:var(--purple);--bg:#f4f0fc;--border:#d9caef;--light:#e6ddf9;--dark:#59349f}.y1{--row:var(--blue);--bg:#ecf3ff;--border:#c2d8f7;--light:#d5e6fd;--dark:#204e99}
+.side{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:6px;padding:15px;color:white;background:var(--row);white-space:normal}.side b{font:600 16px Consolas,monospace;opacity:.84}.side strong{font-size:clamp(16px,1.18vw,21px);line-height:1.4}.side small{color:#ffffffe0;font-size:clamp(12px,.87vw,15px)}.cell{background:var(--bg);border:1px solid var(--border);padding:10px 11px 13px;min-height:135px;transition:box-shadow .18s}.cell.sel{box-shadow:inset 0 0 0 2px var(--row)}.celltitle{font-weight:650;justify-content:space-between;width:100%;color:var(--dark);font-size:clamp(13px,.98vw,17px);margin:0 0 9px;gap:3px}.celltitle small{color:var(--row);font:600 12px Consolas,monospace;padding:0 3px}.celltitle:hover{text-decoration:underline;color:var(--row)}.chips{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;align-content:flex-start}.tag{min-height:29px;padding:4px 8px;gap:6px;font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:clamp(12px,.91vw,16px);font-weight:600;line-height:1.34;border:1.15px solid var(--row);border-radius:6px;color:var(--dark);background:#fff;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;transition:transform .14s,box-shadow .14s}.tag .dot{width:9px;height:9px}.tag.f{border-style:dashed;color:#20374b;border-color:var(--row)}.tag.t{background:var(--light);border-color:color-mix(in srgb,var(--row) 68%,white)}.tag.d{background:linear-gradient(115deg,#fff 40%,var(--light))}.tag:hover,.tag:focus-visible,.tag.related{transform:translateY(-1px);color:white;background:var(--row);border-color:var(--row);box-shadow:0 3px 7px #18324d28}.tag.ora{background:var(--navy);border-color:var(--navy);color:white}.tag.ora:hover{background:#215ddd}.tag.ora .dot{color:#72e5ce}.tag.ora:after{content:'✦';font-size:11px;color:#93f0dd}.vacant{max-width:210px;font-size:13px;line-height:1.75;color:#537774;margin:12px auto;text-align:center;padding:8px}.empty{font-size:12px;color:#778698}.cell.off{background:#f4f7fa;border-color:#dfe6ed}.cell.off .celltitle{color:#64788c}.mobile{display:none}.cap{padding-top:10px;font-size:12px;color:var(--sub);flex-wrap:wrap}.spot{color:#144b87;font-weight:650}.spot b{color:#08796b}.sep{height:15px;width:1px;background:#c6d3e2}
+#library{padding:28px 0 55px}.tablehead{margin-bottom:14px;flex-wrap:wrap}.count{font-size:13px;font-weight:500;color:var(--sub)}.tablebox{background:white;border:1px solid var(--rule);border-radius:12px;overflow:auto;max-height:78vh}table{width:100%;border-collapse:separate;border-spacing:0;min-width:960px;font-size:13px}th,td{text-align:left;padding:12px 15px;border-bottom:1px solid #e2e9f1;vertical-align:top}th{position:sticky;top:0;z-index:1;background:#e9eff6;color:#384f69;white-space:nowrap}th button{font-weight:650}td{line-height:1.55}tr:last-child td{border:0}tbody tr:hover{background:#f6faff}.refno{font:13px Consolas,monospace;color:#6a7c91}.topic{text-align:left;color:#1e4d8e;white-space:normal;font-weight:700;font-size:14px;overflow-wrap:anywhere}.pub{overflow-wrap:anywhere;font-size:14px;line-height:1.45;font-weight:550}.sub{font-size:12px;color:var(--sub);margin-top:4px;overflow-wrap:anywhere}.loc{background:var(--bg);padding:2px 6px;color:var(--dark);border-radius:4px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:1px 4px 3px 0;font-size:12px}.loc .dot{width:8px;height:8px}.outside{display:inline-flex;gap:3px;align-items:center;white-space:nowrap}.outside svg{width:14px}.nores{text-align:center;padding:40px}.filtermark{color:var(--brand);font-size:13px;font-weight:600}.cardhead{padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:20px}.badge{color:var(--green);font-size:12px;font-weight:600}.panel{width:min(535px,95vw);max-width:none;max-height:96dvh;border:0;padding:24px;border-radius:16px;color:var(--ink);box-shadow:0 12px 70px #0d243742}.panel::backdrop{background:#0a1f3a57;backdrop-filter:blur(2px)}.panel h3{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.panel h2{font-size:23px;overflow-wrap:anywhere}.panel p{margin:10px 0;white-space:pre-line}.panel .sect{margin:19px 0 7px;font-weight:700;color:var(--sub);font-size:13px}.panel footer{display:flex;gap:8px;align-items:center;margin-top:21px;flex-wrap:wrap}.panel a.btn{display:inline-flex;gap:6px;align-items:center}.posdetail{border-left:3px solid var(--row);padding:10px 12px;background:var(--bg);margin:6px 0;font-size:13px}.posdetail b{color:var(--dark)}.blurb{font-size:15px;line-height:1.8}.tip{background:#f0f5fa;padding:13px;border-radius:8px;font-size:13px}.close{padding:7px;border-radius:7px;background:#f0f4fa}.panel textarea,.panel input{width:100%}.panel label{display:block;margin:10px 0;font-size:13px;font-weight:600}.panel label>*{margin-top:4px;font-weight:400}.grow{flex:1;min-width:0}.red{color:#b22e3b}.line{padding:12px 0;border-bottom:1px solid var(--rule)}.line b{font-size:15px}.panel details{margin:8px 0;color:var(--sub);font-size:13px}.panel .line select{padding:6px;min-height:32px;font-size:13px}.panel input[type=checkbox]{width:auto;min-height:auto;accent-color:#00756f}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#112743;color:white;padding:12px 21px;border-radius:9px;box-shadow:0 6px 30px #172a3e45;z-index:9}.panel .toast{position:sticky;width:fit-content;left:auto;bottom:0;transform:none;margin:auto}.narrow{width:110px}.dirty{background:#fff0cd;color:#894208;padding:4px 9px;border-radius:6px;font-size:12px}
+@media(min-width:1600px){.board{--gap:9px}.cell{padding:14px}.chips{gap:8px}.tag{padding:6px 10px}.tag .dot{width:10px;height:10px}.side{padding:19px}.celltitle{margin-bottom:12px}}
+@media(max-width:1250px){.wrap{padding:0 15px}.board{grid-template-columns:132px 1.12fr 1.32fr 1.95fr 1.32fr;min-width:1010px;--gap:5px}.cell{padding:9px 7px}.tag{font-size:12px;padding:4px 6px;gap:5px}.chips{gap:5px}.side{padding:12px}.tally{display:none}.axis small{font-size:11px}}
+@media(max-width:1060px){.board{min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.corner,.axis{display:none}.mobile{display:block;color:var(--sub);font-size:11px;margin-bottom:4px}.side{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;padding:8px 14px;gap:10px}.side strong{font-size:15px}.side small{margin-left:auto}.cell{padding:12px;min-height:105px}.tag{font-size:13px;padding:5px 8px}.tools .end{margin-left:0}.tools select{max-width:150px}.legend .hint{display:none}.search{max-width:none}.tools{gap:7px}.mast{min-height:75px}.cardhead{margin-bottom:12px}}
+@media(max-width:720px){.wrap{padding:0 12px}.mast{padding:13px 12px;gap:8px;flex-wrap:wrap}.mast .logo{width:27px}.logo b{height:7px}.eyebrow{font-size:9px;letter-spacing:1px}h1{font-size:18px}.mast .btn{font-size:12px;min-height:32px;padding:5px 7px}.mast .actions{gap:4px}.mast .help,#manage span{display:none}.tools .search{flex-basis:100%}.tools .end{margin-left:auto}.tools select{flex:1;min-width:0;padding:7px 5px}.switch button{font-size:12px;padding:6px 9px}.legend .flex{gap:11px;flex-wrap:wrap}.legend b{display:none}.legend button{font-size:12px}.board{grid-template-columns:1fr}.side{margin-top:6px}.side small{font-size:11px}.cell{min-height:0}.celltitle{font-size:15px}.vacant{text-align:left;margin:0;max-width:none;padding:0}.tablebox{border:0;max-height:none;background:transparent}table,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}tr{background:white;border:1px solid var(--rule);padding:12px;border-radius:10px;margin-bottom:10px}td{border:0;padding:3px 0}td:first-child,td:nth-child(2),td:nth-child(3){display:inline-block;width:auto;margin-right:9px}.panel{padding:17px}.tools .plain{font-size:12px}.cap{align-items:flex-start}.tablehead .actions{flex-wrap:wrap}.panel .line{flex-wrap:wrap}.narrow{width:94px}}
+@media print{.tools,.actions,.legend,.cap,#library .actions,dialog,nav{display:none!important}.wrap{padding:0}.board{min-width:0}.tablebox{overflow:visible;max-height:none}tr{break-inside:avoid}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+@media(min-width:1061px){
+.board{grid-template-columns:minmax(132px,.68fr) 1.28fr 1.37fr 1.93fr 1.25fr}
+.side{padding:12px}.side strong{font-size:clamp(15px,1.1vw,21px);text-wrap:balance}.side small{font-size:clamp(12px,.83vw,15px);text-wrap:balance}
+.cell{padding:10px}.tag{min-height:26px;padding:3px 7px}.chips{gap:5px}.celltitle{margin-bottom:8px}
+.vacant{padding:8px 5px}.y3.cell:nth-child(7){display:flex;flex-direction:column}.y3.cell:nth-child(7) .chips:has(.vacant){margin:auto}
+}
+@media(min-width:1061px) and (max-height:930px){
+.mast{min-height:74px}.tools{padding:12px 0 7px}.axis{padding:8px 6px}.legend{padding-bottom:7px}.cell{min-height:110px;padding:8px}.tag{min-height:25px;font-size:clamp(12px,.91vw,15px);padding:3px 6px;gap:5px}.celltitle{margin-bottom:6px}.chips{gap:5px}.board{--gap:6px}}
+@media(min-width:1061px) and (max-height:810px){
+.mast{min-height:64px}.tools{padding:9px 0 6px}.axis{padding:5px}.tag{min-height:23px;font-size:12px;padding:2px 6px}.chips{gap:4px}.celltitle{font-size:13px;margin-bottom:6px}.cell{padding:7px}.legend{padding-bottom:5px}}
+@media(max-width:720px){
+.tools{display:grid;grid-template-columns:1fr 1.22fr 1.24fr}.tools .search{grid-column:1/-1}.tools select{width:100%;max-width:none;padding:7px 4px;font-size:12px}.tools .end{grid-column:2/4}.tools .plain{justify-self:start}.mast .logo{width:24px;margin-left:0}.mast{gap:4px}.mast .flex{gap:7px}.mast .actions{margin-left:auto}.legend .flex{gap:10px}.legend button{font-size:12px}.panel .pos .flex{flex-wrap:wrap}.panel .pos .flex input.grow{flex-basis:85px}.panel .pos select{min-width:0}.side strong{font-size:14px}
+}
+</style></head>
+<body>
+<header><div class="wrap spread mast">
+<div class="flex"><div class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div><div class="eyebrow">EMBODIED MANIPULATION</div><h1>机器人控制范式图谱</h1></div><div id="stats" class="tally"></div></div>
+<div class="actions"><button id="dirty" class="dirty" hidden>导出更新</button><button class="plain help" id="guide" data-icon="info">分类说明</button><button class="btn" id="manage" data-icon="database" aria-label="数据管理"><span>数据管理</span></button><button class="btn primary" id="new" data-icon="plus">新增文献</button></div>
+</div></header>
+<main class="wrap">
+<div class="flex tools">
+<label class="search"><span data-icon="search"></span><input type="search" aria-label="搜索文献" id="q" placeholder="搜索方法、标题、作者或关键词"><kbd>/</kbd></label>
+<select id="year" aria-label="筛选年份"></select>
+<select id="y" aria-label="筛选表征基底"></select>
+<select id="x" aria-label="筛选反馈时间跨度"></select>
+<button class="plain" id="reset" data-icon="refresh">重置</button>
+<div class="switch end"><button id="mapTab" data-icon="grid" class="on">图谱</button><button id="tableTab" data-icon="list">文献表</button></div>
+</div>
+<div class="legend spread"><div class="flex"><b>适配方式</b><button data-filter="f"><i class="dot f"></i>冻结免训练</button><button data-filter="t"><i class="dot t"></i>专用后训练</button><button data-filter="d"><i class="dot d"></i>双态</button><span class="sep"></span><button data-filter="c"><span class="code">&lt;/&gt;</span>代码载体</button></div><div id="result" aria-live="polite"></div></div>
+<div id="mapArea">
+<div class="board" id="board"></div>
+<div class="cap spread"><div>点选行列或格子标题筛选，点击方法查看详情。跨格工作在文献表中只计一次。</div><button class="spot" id="feature"><b>✦</b> 查看 Ora 的 Agentic DAgger <span data-icon="right"></span></button></div>
+</div>
+<section id="library"><div class="spread tablehead">
+<div class="flex"><h2>文献表</h2><span class="count" id="n"></span></div>
+<div class="actions"><select id="scope" class="compact" aria-label="文献范围"><option value="mapped">图谱内工作</option><option value="all">全部来源</option><option value="other">补充资料</option></select><button id="copy" class="btn compact" data-icon="copy">复制引用</button><button id="csv" class="btn compact" data-icon="down">导出 CSV</button></div></div>
+<div class="tablebox" id="tablebox"><table><thead><tr><th><button data-sort="id">编号</button></th><th style="width:13%">方法 / 项目</th><th><button data-sort="year">年份</button></th><th style="width:32%">文献与作者</th><th style="width:13%">图谱位置</th><th>核心思路</th><th>来源</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+<dialog class="panel" id="panel"></dialog><div id="toast" class="toast" hidden role="status"></div><input type="file" accept=".json,application/json" id="upload" hidden>
+<script type="application/json" id="seed">
+[
+  {
+    "id": 1,
+    "name": "π0",
+    "title": "π0: A Vision-Language-Action Flow Model for General Robot Control",
+    "authors": "Kevin Black, Noah Brown, Danny Driess, Adnan Esmail, Michael Equi, Chelsea Finn, Niccolo Fusai, Lachy Groom, Karol Hausman, Brian Ichter, Szymon Jakubczak, Tim Jones, Liyiming Ke, Sergey Levine, Adrian Li-Bell, Mohith Mothukuri, Suraj Nair, Karl Pertsch, Lucy Xiaoyang Shi, James Tanner, Quan Vuong, Anna Walling, Haohuan Wang, Ury Zhilinsky",
+    "year": "2024",
+    "source": "arXiv:2410.24164",
+    "url": "https://arxiv.org/abs/2410.24164",
+    "alias": "π0",
+    "summary": "用流匹配生成连续动作块，让同一策略跨任务、跨机器人执行操作。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "π0"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "OpenVLA",
+    "title": "OpenVLA: An Open-Source Vision-Language-Action Model",
+    "authors": "Moo Jin Kim, Karl Pertsch, Siddharth Karamcheti, Ted Xiao, Ashwin Balakrishna, Suraj Nair, Rafael Rafailov, Ethan Foster, Grace Lam, Pannag Sanketi, Quan Vuong, Thomas Kollar, Benjamin Burchfiel, Russ Tedrake, Dorsa Sadigh, Sergey Levine, Percy Liang, Chelsea Finn",
+    "year": "2024",
+    "source": "arXiv:2406.09246",
+    "url": "https://arxiv.org/abs/2406.09246",
+    "alias": "OpenVLA",
+    "summary": "将机器人动作离散为词元，用视觉语言模型直接预测控制动作。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "OpenVLA"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "RT-2",
+    "title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control",
+    "authors": "Anthony Brohan, Noah Brown, Justice Carbajal, Yevgen Chebotar, Xi Chen, Krzysztof Choromanski, Tianli Ding, Danny Driess, Avinava Dubey, Chelsea Finn, Pete Florence, Chuyuan Fu, Montse Gonzalez Arenas, Keerthana Gopalakrishnan, Kehang Han, Karol Hausman, Alexander Herzog, Jasmine Hsu, Brian Ichter, Alex Irpan, Nikhil Joshi, Ryan Julian, Dmitry Kalashnikov, Yuheng Kuang, Isabel Leal, Lisa Lee, Tsang-Wei Edward Lee, Sergey Levine, Yao Lu, Henryk Michalewski, Igor Mordatch, Karl Pertsch, Kanishka Rao, Krista Reymann, Michael Ryoo, Grecia Salazar, Pannag Sanketi, Pierre Sermanet, Jaspiar Singh, Anikait Singh, Radu Soricut, Huong Tran, Vincent Vanhoucke, Quan Vuong, Ayzaan Wahid, Stefan Welker, Paul Wohlhart, Jialin Wu, Fei Xia, Ted Xiao, Peng Xu, Sichun Xu, Tianhe Yu, Brianna Zitkovich",
+    "year": "2023",
+    "source": "arXiv:2307.15818",
+    "url": "https://arxiv.org/abs/2307.15818",
+    "alias": "RT-2",
+    "summary": "把网络视觉语言知识与机器人数据共同训练，让语义理解参与动作预测。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "RT-2"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "WALL-OSS",
+    "title": "Igniting VLMs toward the Embodied Space",
+    "authors": "Andy Zhai, Brae Liu, Bruno Fang, Chalse Cai, Ellie Ma, Ethan Yin, Hao Wang, Hugo Zhou, James Wang, Lights Shi, Lucy Liang, Make Wang, Qian Wang, Roy Gan, Ryan Yu, Shalfun Li, Starrick Liu, Sylas Chen, Vincent Chen, Zach Xu",
+    "year": "2025",
+    "source": "arXiv:2509.11766",
+    "url": "https://arxiv.org/abs/2509.11766",
+    "alias": "WALL-OSS / Wall-X",
+    "summary": "在具身预训练中对齐视觉、语言和动作，用多层次推理引导操作。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "WALL-OSS"
+      }
+    ],
+    "note": "此处收录 WALL-OSS 的原始工作。Wall-OSS-0.5 另有技术报告 arXiv:2605.30877。"
+  },
+  {
+    "id": 5,
+    "name": "FastOPD",
+    "title": "FastOPD: On-Policy Distillation for Lightweight VLA Deployment",
+    "authors": "Yoojin Oh, Jeongsol Kim, Yeonwoo Seo, Jangho Park, Seonghyun Jin, Sunwoo Park, Youngmin Kim, Youngjun Jun, Kyumin Choi, Jong Chul Ye",
+    "year": "2026",
+    "source": "arXiv:2610.02832",
+    "url": "https://arxiv.org/abs/2610.02832",
+    "alias": "FastOPD",
+    "summary": "将大型 VLA 的动作生成能力蒸馏到轻量模型。主要目标是加速推理。图中在 X1 和 X4 各标注一次，文献表中计为同一项工作。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "FastOPD"
+      },
+      {
+        "code": "14t",
+        "label": "FastOPD"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Gemini On-Device",
+    "title": "Gemini Robotics On-Device brings AI to local robotic devices",
+    "authors": "Google DeepMind",
+    "year": "2025",
+    "source": "官方博客",
+    "url": "https://deepmind.google/blog/gemini-robotics-on-device-brings-ai-to-local-robotic-devices/",
+    "alias": "Gemini Robotics On-Device",
+    "summary": "在机器人本地运行视觉语言动作模型，减少网络依赖。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "Gemini On-Device"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "RynnBrain-VLA",
+    "title": "RynnBrain: Open Embodied Foundation Models",
+    "authors": "Ronghao Dang, Jiayan Guo, Bohan Hou, Sicong Leng, Kehan Li, Xin Li, Jiangpin Liu, Yunxuan Mao, Zhikai Wang, Yuqian Yuan, Minghao Zhu, Xiao Lin, Yang Bai, Qian Jiang, Yaxi Zhao, Minghua Zeng, Junlong Gao, Yuming Jiang, Jun Cen, Siteng Huang, Liuyi Wang, Wenqiao Zhang, Chengju Liu, Jianfei Yang, Shijian Lu, Deli Zhao",
+    "year": "2026",
+    "source": "arXiv:2602.14979",
+    "url": "https://arxiv.org/abs/2602.14979",
+    "alias": "RynnBrain-VLA",
+    "summary": "将具身模型的时空理解用于动作生成和控制。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "RynnBrain-VLA"
+      }
+    ],
+    "note": "RynnBrain-VLA 是该报告介绍的任务模型之一。"
+  },
+  {
+    "id": 8,
+    "name": "ACT",
+    "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware",
+    "authors": "Tony Z. Zhao, Vikash Kumar, Sergey Levine, Chelsea Finn",
+    "year": "2023",
+    "source": "arXiv:2304.13705",
+    "url": "https://arxiv.org/abs/2304.13705",
+    "alias": "ACT",
+    "summary": "用模仿学习预测一段连续动作，配合时间集成完成双臂精细操作。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "ACT"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "DP",
+    "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+    "authors": "Cheng Chi, Zhenjia Xu, Siyuan Feng, Eric Cousineau, Yilun Du, Benjamin Burchfiel, Russ Tedrake, Shuran Song",
+    "year": "2023",
+    "source": "arXiv:2303.04137",
+    "url": "https://arxiv.org/abs/2303.04137",
+    "alias": "DP / Diffusion Policy",
+    "summary": "把动作序列建模为条件扩散过程，随新观测滚动更新动作。",
+    "positions": [
+      {
+        "code": "11t",
+        "label": "DP"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "π0.5",
+    "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization",
+    "authors": "Physical Intelligence",
+    "year": "2025",
+    "source": "arXiv:2504.16054",
+    "url": "https://arxiv.org/abs/2504.16054",
+    "alias": "π0.5",
+    "summary": "从多源数据学习高层语义子任务和低层动作，面向开放环境泛化。",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "π0.5"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "ECoT",
+    "title": "Robotic Control via Embodied Chain-of-Thought Reasoning",
+    "authors": "Michał Zawalski, William Chen, Karl Pertsch, Oier Mees, Chelsea Finn, Sergey Levine",
+    "year": "2024",
+    "source": "arXiv:2407.08693",
+    "url": "https://arxiv.org/abs/2407.08693",
+    "alias": "ECoT",
+    "summary": "先推理子任务、物体位置和动作意图，再预测机器人控制指令。",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "ECoT"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "CoT-VLA",
+    "title": "CoT-VLA: Visual Chain-of-Thought Reasoning for Vision-Language-Action Models",
+    "authors": "Qingqing Zhao, Yao Lu, Moo Jin Kim, Zipeng Fu, Zhuoyang Zhang, Yecheng Wu, Zhaoshuo Li, Qianli Ma, Song Han, Chelsea Finn, Ankur Handa, Ming-Yu Liu, Donglai Xiang, Gordon Wetzstein, Tsung-Yi Lin",
+    "year": "2025",
+    "source": "arXiv:2503.22020",
+    "url": "https://arxiv.org/abs/2503.22020",
+    "alias": "CoT-VLA",
+    "summary": "用未来视觉目标作为中间推理步骤，引导动作生成。",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "CoT-VLA"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "MolmoAct",
+    "title": "MolmoAct: Action Reasoning Models that can Reason in Space",
+    "authors": "Jason Lee, Jiafei Duan, Haoquan Fang, Yuquan Deng, Shuo Liu, Boyang Li, Bohan Fang, Jieyu Zhang, Yi Ru Wang, Sangho Lee, Winson Han, Wilbert Pumacay, Angelica Wu, Rose Hendrix, Karen Farley, Eli VanderBilt, Ali Farhadi, Dieter Fox, Ranjay Krishna",
+    "year": "2025",
+    "source": "arXiv:2508.07917",
+    "url": "https://arxiv.org/abs/2508.07917",
+    "alias": "MolmoAct",
+    "summary": "利用深度、空间轨迹和动作表示，把视觉推理与控制相连。",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "MolmoAct"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "GPM",
+    "title": "Large Language Models as General Pattern Machines",
+    "authors": "Suvir Mirchandani, Fei Xia, Pete Florence, Brian Ichter, Danny Driess, Montserrat Gonzalez Arenas, Kanishka Rao, Dorsa Sadigh, Andy Zeng",
+    "year": "2023",
+    "source": "arXiv:2307.04721",
+    "url": "https://arxiv.org/abs/2307.04721",
+    "alias": "GPM / General Pattern Machines",
+    "summary": "用序列补全处理机器人轨迹等模式，探索预训练语言模型的上下文泛化。",
+    "positions": [
+      {
+        "code": "12f",
+        "label": "GPM"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "LLM Zero-Shot Traj.",
+    "title": "Language Models as Zero-Shot Trajectory Generators",
+    "authors": "Teyun Kwon, Norman Di Palo, Edward Johns",
+    "year": "2024",
+    "source": "IEEE Robotics and Automation Letters 9(7), 6728–6735",
+    "url": "https://arxiv.org/abs/2310.11604",
+    "alias": "LLM Zero-Shot Traj.",
+    "summary": "把场景与目标描述成文本，让语言模型直接生成数值轨迹。",
+    "positions": [
+      {
+        "code": "12fc",
+        "label": "LLM Zero-Shot Traj."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "RoboICL",
+    "title": "RoboICL: Embodied In-Context Learning with GPT-6 Astra",
+    "authors": "Fangcheng Liu, Yeqing Shen, Anda Cheng, Weishi Mi, Chao Tang, Chenyuan Liu, Yushun Xiang, Tingguang Li, Yong-Lu Li, Yehui Tang",
+    "year": "2026",
+    "source": "arXiv:2609.34261",
+    "url": "https://arxiv.org/abs/2609.34261",
+    "alias": "RoboICL",
+    "summary": "将演示和执行历史放入上下文，让冻结模型依据连续反馈调整动作。",
+    "positions": [
+      {
+        "code": "13f",
+        "label": "RoboICL"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "DAgger",
+    "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
+    "authors": "Stephane Ross, Geoffrey Gordon, Drew Bagnell",
+    "year": "2011",
+    "source": "AISTATS 2011, PMLR 15, 627–635",
+    "url": "https://proceedings.mlr.press/v15/ross11a.html",
+    "alias": "DAgger",
+    "summary": "在学习策略实际访问的状态上收集专家动作，聚合数据后再训练策略。",
+    "positions": []
+  },
+  {
+    "id": 18,
+    "name": "SOP",
+    "title": "SOP: A Scalable Online Post-Training System for Vision-Language-Action Models",
+    "authors": "Mingjie Pan, Siyuan Feng, Qinglin Zhang, Xinchen Li, Jianheng Song, Chendi Qu, Yi Wang, Chuankang Li, Ziyu Xiong, Zhi Chen, Yi Liu, Jianlan Luo",
+    "year": "2026",
+    "source": "arXiv:2601.03044",
+    "url": "https://arxiv.org/abs/2601.03044",
+    "alias": "SOP",
+    "summary": "多台真机回传执行轨迹与人工干预数据，云端持续训练并下发更新后的策略。",
+    "positions": [
+      {
+        "code": "14t",
+        "label": "SOP"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "LifeLong-RFT",
+    "title": "Towards Long-Lived Robots: Continual Learning VLA Models via Reinforcement Fine-Tuning",
+    "authors": "Yuan Liu, Haoran Li, Shuai Tian, Yuxing Qin, Yuhui Chen, Yupeng Zheng, Yongzhen Huang, Dongbin Zhao",
+    "year": "2026",
+    "source": "RSS 2026",
+    "url": "https://www.roboticsproceedings.org/rss22/p086.html",
+    "alias": "LifeLong-RFT",
+    "summary": "用动作块级奖励做持续强化微调，缓解学习新任务时的遗忘，无需在线环境反馈。",
+    "positions": [
+      {
+        "code": "14t",
+        "label": "LifeLong-RFT"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "π*0.6 / RECAP",
+    "title": "π*0.6: a VLA That Learns From Experience",
+    "authors": "Physical Intelligence",
+    "year": "2025",
+    "source": "arXiv:2511.14759",
+    "url": "https://arxiv.org/abs/2511.14759",
+    "alias": "π*0.6 / RECAP",
+    "summary": "结合自主执行、专家示范和人工纠正，通过优势条件强化学习更新策略。",
+    "positions": [
+      {
+        "code": "14t",
+        "label": "π*0.6 / RECAP"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "PerAct",
+    "title": "Perceiver-Actor: A Multi-Task Transformer for Robotic Manipulation",
+    "authors": "Mohit Shridhar, Lucas Manuelli, Dieter Fox",
+    "year": "2022",
+    "source": "arXiv:2209.05451",
+    "url": "https://arxiv.org/abs/2209.05451",
+    "alias": "PerAct",
+    "summary": "在体素化场景里预测下一关键帧的抓取位姿与夹爪动作。",
+    "positions": [
+      {
+        "code": "21t",
+        "label": "PerAct"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "RVT-2",
+    "title": "RVT-2: Learning Precise Manipulation from Few Demonstrations",
+    "authors": "Ankit Goyal, Valts Blukis, Jie Xu, Yijie Guo, Yu-Wei Chao, Dieter Fox",
+    "year": "2024",
+    "source": "arXiv:2406.08545",
+    "url": "https://arxiv.org/abs/2406.08545",
+    "alias": "RVT-2",
+    "summary": "通过多视图投影和局部细化提升关键位姿预测精度。",
+    "positions": [
+      {
+        "code": "21t",
+        "label": "RVT-2"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "SpatialVLA",
+    "title": "SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Model",
+    "authors": "Delin Qu, Haoming Song, Qizhi Chen, Yuanqi Yao, Xinyi Ye, Yan Ding, Zhigang Wang, JiaYuan Gu, Bin Zhao, Dong Wang, Xuelong Li",
+    "year": "2025",
+    "source": "arXiv:2501.15830",
+    "url": "https://arxiv.org/abs/2501.15830",
+    "alias": "SpatialVLA",
+    "summary": "在 VLA 中引入三维空间表示和自适应动作空间，改善空间操作。",
+    "positions": [
+      {
+        "code": "21t",
+        "label": "SpatialVLA"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "SayCan",
+    "title": "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances",
+    "authors": "Michael Ahn, Anthony Brohan, Noah Brown, Yevgen Chebotar, Omar Cortes, Byron David, Chelsea Finn, Chuyuan Fu, Keerthana Gopalakrishnan, Karol Hausman, Alex Herzog, Daniel Ho, Jasmine Hsu, Julian Ibarz, Brian Ichter, Alex Irpan, Eric Jang, Rosario Jauregui Ruano, Kyle Jeffrey, Sally Jesmonth, Nikhil J Joshi, Ryan Julian, Dmitry Kalashnikov, Yuheng Kuang, Kuang-Huei Lee, Sergey Levine, Yao Lu, Linda Luu, Carolina Parada, Peter Pastor, Jornell Quiambao, Kanishka Rao, Jarek Rettinghouse, Diego Reyes, Pierre Sermanet, Nicolas Sievers, Clayton Tan, Alexander Toshev, Vincent Vanhoucke, Fei Xia, Ted Xiao, Peng Xu, Sichun Xu, Mengyuan Yan, Andy Zeng",
+    "year": "2022",
+    "source": "arXiv:2204.01691",
+    "url": "https://arxiv.org/abs/2204.01691",
+    "alias": "SayCan",
+    "summary": "综合指令相关性与技能可执行性，从已有技能中选择下一步。",
+    "positions": [
+      {
+        "code": "22f",
+        "label": "SayCan"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "name": "ProgPrompt",
+    "title": "ProgPrompt: Generating Situated Robot Task Plans using Large Language Models",
+    "authors": "Ishika Singh, Valts Blukis, Arsalan Mousavian, Ankit Goyal, Danfei Xu, Jonathan Tremblay, Dieter Fox, Jesse Thomason, Animesh Garg",
+    "year": "2022",
+    "source": "arXiv:2209.11302",
+    "url": "https://arxiv.org/abs/2209.11302",
+    "alias": "ProgPrompt",
+    "summary": "将可用动作、场景对象与示例组织成程序提示，生成可执行计划。",
+    "positions": [
+      {
+        "code": "22fc",
+        "label": "ProgPrompt"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "name": "PRoC3S",
+    "title": "Trust the PRoC3S: Solving Long-Horizon Robotics Problems with LLMs and Constraint Satisfaction",
+    "authors": "Aidan Curtis, Nishanth Kumar, Jing Cao, Tomás Lozano-Pérez, Leslie Pack Kaelbling",
+    "year": "2024",
+    "source": "arXiv:2406.05572",
+    "url": "https://arxiv.org/abs/2406.05572",
+    "alias": "PRoC3S",
+    "summary": "用语言模型提出计划，再用约束求解检查空间与物理可行性。",
+    "positions": [
+      {
+        "code": "22fc",
+        "label": "PRoC3S"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "name": "VLS",
+    "title": "VLS: Steering Pretrained Robot Policies via Vision-Language Models",
+    "authors": "Shuo Liu, Ishneet Sukhvinder Singh, Yiqing Xu, Jiafei Duan, Ranjay Krishna",
+    "year": "2026",
+    "source": "arXiv:2602.03973",
+    "url": "https://arxiv.org/abs/2602.03973",
+    "alias": "VLS",
+    "summary": "把视觉语言模型产生的空间约束转成梯度，在推理时引导策略去噪。",
+    "positions": [
+      {
+        "code": "22fc",
+        "label": "VLS"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "name": "COMPASS",
+    "title": "COMPASS: Bridging Agentic Reasoning and Dexterous Policies via Compiled Task Fields",
+    "authors": "Xiaoshen Han, Jiahang Cao, Xinghang Li, Tao Kong, Hang Lai, Weinan Zhang",
+    "year": "2026",
+    "source": "arXiv:2611.37941",
+    "url": "https://arxiv.org/abs/2611.37941",
+    "alias": "Compass",
+    "summary": "将任务意图编译成势场，执行时校正底层策略偏离意图的动作。",
+    "positions": [
+      {
+        "code": "22f",
+        "label": "COMPASS"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Hi Robot",
+    "title": "Hi Robot: Open-Ended Instruction Following with Hierarchical Vision-Language-Action Models",
+    "authors": "Lucy Xiaoyang Shi, Brian Ichter, Michael Equi, Liyiming Ke, Karl Pertsch, Quan Vuong, James Tanner, Anna Walling, Haohuan Wang, Niccolo Fusai, Adrian Li-Bell, Danny Driess, Lachy Groom, Sergey Levine, Chelsea Finn",
+    "year": "2025",
+    "source": "arXiv:2502.19417",
+    "url": "https://arxiv.org/abs/2502.19417",
+    "alias": "Hi Robot",
+    "summary": "上层模型解释开放式指令并生成子任务，底层策略负责执行。",
+    "positions": [
+      {
+        "code": "22t",
+        "label": "Hi Robot"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Hi-VLA",
+    "title": "What Matters in Orchestrating Robot Policies: A Systematic Study of Hierarchical VLA Agents",
+    "authors": "Jiaheng Hu, Mohit Shridhar, Caden Lu, Dhruv Shah, Hao-Tien Lewis Chiang, Jie Tan, Annie Xie",
+    "year": "2026",
+    "source": "arXiv:2606.10267",
+    "url": "https://arxiv.org/abs/2606.10267",
+    "alias": "Hi-VLA",
+    "summary": "系统比较层级式 VLA 中高层策略组织与低层技能接口的设计。",
+    "positions": [
+      {
+        "code": "22t",
+        "label": "Hi-VLA"
+      }
+    ],
+    "note": "此处的 Hi-VLA 指对层级式 VLA 智能体的系统研究（arXiv:2606.10267）。"
+  },
+  {
+    "id": 31,
+    "name": "PRIORA",
+    "title": "PRIORA: Integrating Multimodal Reasoning and Learned Action Priors for Generalist Robot Manipulation",
+    "authors": "Yuanzhe Ni, Zhangzheng Tu, Yao Mu",
+    "year": "2026",
+    "source": "arXiv:2612.22936",
+    "url": "https://arxiv.org/abs/2612.22936",
+    "alias": "PRIORA",
+    "summary": "由多模态模型审查动作策略的提案，按场景保留、修改或替换动作。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "PRIORA"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Astranomy",
+    "title": "Astranomy: An Empirical Study of GPT-6 Astra as a Native Robot Policy",
+    "authors": "Jenai Xuning Yang, Ashna Khetan, Shun Zhang",
+    "year": "2026",
+    "source": "CoRL 2026 LBR",
+    "url": "https://research.nvidia.com/labs/srl/projects/astranomy/",
+    "alias": "Astranomy Hybrid / Direct",
+    "summary": "比较大模型直接控制机器人和调用低层策略的混合方式。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "Astranomy Hybrid"
+      },
+      {
+        "code": "33fc",
+        "label": "Astranomy Direct"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "name": "InteractVLA",
+    "title": "InteractVLA: Turning VLAs into Interactive Tools for Agentic Robotic Manipulation",
+    "authors": "Chen Zhao, Zipeng Ye, Shifeng Bao, Yihan Lin, Haitao Shen, Yining Luo, Yuchen Xie, Jing Zhang",
+    "year": "2026",
+    "source": "arXiv:2611.22584",
+    "url": "https://arxiv.org/abs/2611.22584",
+    "alias": "InteractVLA",
+    "summary": "将 VLA 封装成可交互的工具，由上层智能体在执行中调用和调整。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "InteractVLA"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "name": "MAESTRO",
+    "title": "MAESTRO: Orchestrating Robotics Modules with Coding Agents for Zero-Shot Generalist Robots",
+    "authors": "Junyao Shi, Rujia Yang, Kaitian Chao, Selina Bingqing Wan, Yifei Shao, Jiahui Lei, Jianing Qian, Long Le, Pratik Chaudhari, Kostas Daniilidis, Chuan Wen, Dinesh Jayaraman",
+    "year": "2026",
+    "source": "CoRL 2026",
+    "url": "https://maestro-robot.github.io/",
+    "alias": "MAESTRO",
+    "summary": "编码智能体组合感知、规划和控制模块完成操作，也能调用已有神经策略。",
+    "positions": [
+      {
+        "code": "23fc",
+        "label": "MAESTRO"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "name": "Inner Monologue",
+    "title": "Inner Monologue: Embodied Reasoning through Planning with Language Models",
+    "authors": "Wenlong Huang, Fei Xia, Ted Xiao, Harris Chan, Jacky Liang, Pete Florence, Andy Zeng, Jonathan Tompson, Igor Mordatch, Yevgen Chebotar, Pierre Sermanet, Noah Brown, Tomas Jackson, Linda Luu, Sergey Levine, Karol Hausman, Brian Ichter",
+    "year": "2022",
+    "source": "arXiv:2207.05608",
+    "url": "https://arxiv.org/abs/2207.05608",
+    "alias": "Inner Monologue",
+    "summary": "把执行结果、场景变化和人类反馈写回上下文，持续修订计划。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "Inner Monologue"
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "name": "PAT",
+    "title": "PAT: A Local Physical Agent That Teaches Its Own VLA",
+    "authors": "Juyi Lin, Siyuan Ma, Yu Qi, Jingwu Luo, Xiaomeng Yang, Chence Yang, Sen Fang, Geng Yuan, Yanzhi Wang",
+    "year": "2026",
+    "source": "arXiv:2612.04896",
+    "url": "https://arxiv.org/abs/2612.04896",
+    "alias": "PAT",
+    "summary": "本地智能体逐步提出子目标、调用工具和 VLA，并利用执行经验改进策略。",
+    "positions": [
+      {
+        "code": "23f",
+        "label": "PAT"
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "name": "Gemini Robotics 1.5",
+    "title": "Gemini Robotics 1.5: Pushing the Frontier of Generalist Robots with Advanced Embodied Reasoning, Thinking, and Motion Transfer",
+    "authors": "Gemini Robotics Team",
+    "year": "2025",
+    "source": "arXiv:2510.03342",
+    "url": "https://arxiv.org/abs/2510.03342",
+    "alias": "Gemini Robotics 1.5",
+    "summary": "结合具身推理和动作生成，支持多步操作与跨机器人迁移。",
+    "positions": [
+      {
+        "code": "23t",
+        "label": "Gemini Robotics 1.5"
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "name": "Gemini Robotics ER 2",
+    "title": "Gemini Robotics ER 2 — Model Card",
+    "authors": "Google DeepMind",
+    "year": "2026",
+    "source": "模型卡",
+    "url": "https://deepmind.google/models/model-cards/gemini-robotics-er-2/",
+    "alias": "Gemini Robotics ER 2",
+    "summary": "通过具身推理和工具调用规划、检查多步操作，承担高层控制。",
+    "positions": [
+      {
+        "code": "23t",
+        "label": "Gemini Robotics ER 2"
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "name": "RACER",
+    "title": "RACER: Rich Language-Guided Failure Recovery Policies for Imitation Learning",
+    "authors": "Yinpei Dai, Jayjun Lee, Nima Fazeli, Joyce Chai",
+    "year": "2024",
+    "source": "arXiv:2409.14674",
+    "url": "https://arxiv.org/abs/2409.14674",
+    "alias": "RACER",
+    "summary": "训练机器人利用语言纠偏指令，从执行偏差中恢复。",
+    "positions": [
+      {
+        "code": "23t",
+        "label": "RACER"
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "name": "Unified-RUA",
+    "title": "Unified-RUA: Unifying Multimodal Reasoning and Continuous Trajectory Generation in a Robot-Use Agent",
+    "authors": "Dijia Zhan, Zhuo Li, Songhua Yang, Xuemiao Xu, Jie Tang",
+    "year": "2026",
+    "source": "arXiv:2612.16356",
+    "url": "https://arxiv.org/abs/2612.16356",
+    "alias": "Unified-RUA",
+    "summary": "在单个模型中结合多模态推理与连续轨迹生成。",
+    "positions": [
+      {
+        "code": "23t",
+        "label": "Unified-RUA"
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "name": "ART",
+    "title": "Evolve Vision-Language-Action Model into an Agent with On-the-fly Tool-use",
+    "authors": "Ding Yi, Yanzhao Yu, Xili Dai, Xianbiao Qi, Peiwen Sun, Xueqian Wang, Xiangyu Yue, Jianan Wang",
+    "year": "2026",
+    "source": "arXiv:2608.14047",
+    "url": "https://arxiv.org/abs/2608.14047",
+    "alias": "ART",
+    "summary": "让 VLA 按需调用视觉与可供性工具，再由自身生成动作。",
+    "positions": [
+      {
+        "code": "23t",
+        "label": "ART"
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "name": "Waddle Labs",
+    "title": "Introducing Waddle: Agents that Control Robots",
+    "authors": "Waddle Team",
+    "year": "2026",
+    "source": "项目博客",
+    "url": "https://www.waddlelabs.ai/research/introducing-waddle",
+    "alias": "Waddle Labs",
+    "summary": "智能体通过上下文学习和共享技能库复用操作经验。",
+    "positions": [
+      {
+        "code": "24f",
+        "label": "Waddle Labs"
+      }
+    ],
+    "note": "项目来源。公开介绍可用于引用 Waddle，未定位到单独题为 Rollout Context 的论文。"
+  },
+  {
+    "id": 43,
+    "name": "Real2Worlds2Real",
+    "title": "Real2Worlds2Real: Scaling Self-Improving Agentic Real2Sim2Real for Robot Manipulation",
+    "authors": "Jinzhong Gu, Jiakai Chen, Xinyi Cao, Yan Shen, Hangke Sui, Shutian Zheng, Xiang Xiao, Haoran Lu, Fan Xu, Lu Shi, Daochen Shi, Ruihua Zhang, Wei Zhan, Masayoshi Tomizuka, Ruihai Wu",
+    "year": "2026",
+    "source": "arXiv:2611.31098",
+    "url": "https://arxiv.org/abs/2611.31098",
+    "alias": "Real2Worlds2Real",
+    "summary": "从真实观测构建数字孪生与多样化仿真场景，生成数据、学习策略并迁回真机。",
+    "positions": [
+      {
+        "code": "24fc",
+        "label": "Real2Worlds2Real"
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "name": "Cléo",
+    "title": "Cléo: From Robot-Use To Robot-Dev Agents",
+    "authors": "Junyi Zhang, Wenli Xiao, Zihan Wang, Jiaxin Ge, Chuyao Fu, Haozhe Jiang, Ken Zheng, Shaofeng Yin, Xiuyu Li, Pieter Abbeel, Guanya Shi, Trevor Darrell, Angjoo Kanazawa, Haiwen Feng",
+    "year": "2026",
+    "source": "arXiv:2612.07934",
+    "url": "https://arxiv.org/abs/2612.07934",
+    "alias": "Cléo",
+    "summary": "智能体在开发阶段迭代仿真环境、生成数据并训练策略，真机部署时由高频策略执行。",
+    "positions": [
+      {
+        "code": "24dc",
+        "label": "Cléo"
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "name": "MOKA",
+    "title": "MOKA: Open-World Robotic Manipulation through Mark-Based Visual Prompting",
+    "authors": "Fangchen Liu, Kuan Fang, Pieter Abbeel, Sergey Levine",
+    "year": "2024",
+    "source": "arXiv:2403.03174",
+    "url": "https://arxiv.org/abs/2403.03174",
+    "alias": "MOKA",
+    "summary": "在图像上标记关键区域和候选点，让多模态模型指定操作目标。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "MOKA"
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "name": "CaP",
+    "title": "Code as Policies: Language Model Programs for Embodied Control",
+    "authors": "Jacky Liang, Wenlong Huang, Fei Xia, Peng Xu, Karol Hausman, Brian Ichter, Pete Florence, Andy Zeng",
+    "year": "2022",
+    "source": "arXiv:2209.07753",
+    "url": "https://arxiv.org/abs/2209.07753",
+    "alias": "CaP / Code as Policies",
+    "summary": "让语言模型生成可调用感知和控制接口的机器人程序。",
+    "positions": [
+      {
+        "code": "32fc",
+        "label": "CaP"
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "name": "VoxPoser",
+    "title": "VoxPoser: Composable 3D Value Maps for Robotic Manipulation with Language Models",
+    "authors": "Wenlong Huang, Chen Wang, Ruohan Zhang, Yunzhu Li, Jiajun Wu, Li Fei-Fei",
+    "year": "2023",
+    "source": "arXiv:2307.05973",
+    "url": "https://arxiv.org/abs/2307.05973",
+    "alias": "VoxPoser",
+    "summary": "生成三维价值地图，把自然语言中的空间关系变成运动规划目标。",
+    "positions": [
+      {
+        "code": "32fc",
+        "label": "VoxPoser"
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "name": "ReKep",
+    "title": "ReKep: Spatio-Temporal Reasoning of Relational Keypoint Constraints for Robotic Manipulation",
+    "authors": "Wenlong Huang, Chen Wang, Yunzhu Li, Ruohan Zhang, Li Fei-Fei",
+    "year": "2024",
+    "source": "arXiv:2409.01652",
+    "url": "https://arxiv.org/abs/2409.01652",
+    "alias": "ReKep",
+    "summary": "用物体关键点之间的时空约束表示任务，再优化机器人轨迹。",
+    "positions": [
+      {
+        "code": "32fc",
+        "label": "ReKep"
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "name": "SoFar",
+    "title": "SoFar: Language-Grounded Orientation Bridges Spatial Reasoning and Object Manipulation",
+    "authors": "Zekun Qi, Wenyao Zhang, Yufei Ding, Runpei Dong, Xinqiang Yu, Jingwen Li, Lingyun Xu, Baoyu Li, Xialin He, Guofan Fan, Jiazhao Zhang, Jiawei He, Jiayuan Gu, Xin Jin, Kaisheng Ma, Zhizheng Zhang, He Wang, Li Yi",
+    "year": "2025",
+    "source": "arXiv:2502.13143",
+    "url": "https://arxiv.org/abs/2502.13143",
+    "alias": "SoFar",
+    "summary": "用语言描述物体朝向，把空间推理转成操作所需的位姿目标。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "SoFar"
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "name": "Manipulate-Anything",
+    "title": "Manipulate-Anything: Automating Real-World Robots using Vision-Language Models",
+    "authors": "Jiafei Duan, Wentao Yuan, Wilbert Pumacay, Yi Ru Wang, Kiana Ehsani, Dieter Fox, Ranjay Krishna",
+    "year": "2024",
+    "source": "arXiv:2406.18915",
+    "url": "https://arxiv.org/abs/2406.18915",
+    "alias": "Manipulate-Anything",
+    "summary": "借助视觉语言模型自动生成真实场景中的操作目标与执行过程。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "Manipulate-Anything"
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "name": "GPT-Policy",
+    "title": "In-Context Robot Learning with VLM Agents",
+    "authors": "Dongzhou Cheng, Taoran Yi, Ye Fang, Xingwu Zhang, Fan Feng, Yixuan Li, Gengxiong Zhuang, Rongze Wang, Shuai Yang, Wei Song, Weizhi Xue, Minyan Wu, Jie Gui, Jiaqi Wang, Tong Wu",
+    "year": "2026",
+    "source": "arXiv:2609.19138",
+    "url": "https://arxiv.org/abs/2609.19138",
+    "alias": "GPT-Policy",
+    "summary": "把任务和示范整理为上下文，生成末端位姿或有序位姿序列。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "GPT-Policy"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "name": "CoPa",
+    "title": "CoPa: General Robotic Manipulation through Spatial Constraints of Parts with Foundation Models",
+    "authors": "Haoxu Huang, Fanqi Lin, Yingdong Hu, Shengjie Wang, Yang Gao",
+    "year": "2024",
+    "source": "arXiv:2403.08248",
+    "url": "https://arxiv.org/abs/2403.08248",
+    "alias": "CoPa",
+    "summary": "将物体部件的空间关系表示为操作约束，由低层规划器求解。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "CoPa"
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "name": "GeoManip",
+    "title": "GeoManip: Geometric Constraints as General Interfaces for Robot Manipulation",
+    "authors": "Weiliang Tang, Jia-Hui Pan, Yun-Hui Liu, Masayoshi Tomizuka, Li Erran Li, Chi-Wing Fu, Mingyu Ding",
+    "year": "2025",
+    "source": "arXiv:2501.09783",
+    "url": "https://arxiv.org/abs/2501.09783",
+    "alias": "GeoManip",
+    "summary": "把几何约束作为高层任务理解与底层操作之间的通用接口。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "GeoManip"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "name": "OmniManip",
+    "title": "OmniManip: Towards General Robotic Manipulation via Object-Centric Interaction Primitives as Spatial Constraints",
+    "authors": "Mingjie Pan, Jiyao Zhang, Tianshu Wu, Yinghao Zhao, Wenlong Gao, Hao Dong",
+    "year": "2025",
+    "source": "arXiv:2501.03841",
+    "url": "https://arxiv.org/abs/2501.03841",
+    "alias": "OmniManip",
+    "summary": "用物体中心的交互原语表达空间约束，组织多步操作。",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "OmniManip"
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "name": "L2R",
+    "title": "Language to Rewards for Robotic Skill Synthesis",
+    "authors": "Wenhao Yu, Nimrod Gileadi, Chuyuan Fu, Sean Kirmani, Kuang-Huei Lee, Montse Gonzalez Arenas, Hao-Tien Lewis Chiang, Tom Erez, Leonard Hasenclever, Jan Humplik, Brian Ichter, Ted Xiao, Peng Xu, Andy Zeng, Tingnan Zhang, Nicolas Heess, Dorsa Sadigh, Jie Tan, Yuval Tassa, Fei Xia",
+    "year": "2023",
+    "source": "arXiv:2306.08647",
+    "url": "https://arxiv.org/abs/2306.08647",
+    "alias": "L2R",
+    "summary": "将自然语言任务转成奖励函数，用于优化机器人行为。",
+    "positions": [
+      {
+        "code": "32fc",
+        "label": "L2R"
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "name": "AMP1",
+    "title": "On Agentic Manipulation Policies",
+    "authors": "Omid Bagherieh, Naveen Nikamanth Appiah Balaji, Chen Chen, Jesse T. Gonzalez, Negin Heravi, Fahad Islam, Xueting Li, Jean-Baptiste Regli, Kejia Ren, Petr Švec, David J. Yoon, Matthias Müller, Vladlen Koltun",
+    "year": "2026",
+    "source": "arXiv:2611.09892",
+    "url": "https://arxiv.org/abs/2611.09892",
+    "alias": "AMP1",
+    "summary": "生成带时间信息的末端航点和夹爪指令，由控制接口插值执行。",
+    "positions": [
+      {
+        "code": "32tc",
+        "label": "AMP1"
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "name": "JustRUA",
+    "title": "JustRUA: A Controlled Study of GPT-6 Robot-Use Agents",
+    "authors": "Zefan Wang, Yufan Dang, Xuanwei Shi, Mingqi Gao, Cheng Yin, SikYuen Tam, Hanyu Liu, Yasheng Wang, Yaxi Lu, Songyang Zhang, Xin Cong, Yuan Yao",
+    "year": "2026",
+    "source": "arXiv:2611.16009",
+    "url": "https://arxiv.org/abs/2611.16009",
+    "alias": "JustRUA",
+    "summary": "系统研究通用大模型通过工具调用闭环控制机器人的能力和限制。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "JustRUA"
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "name": "HexaShell",
+    "title": "HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World",
+    "authors": "Hongcheng Gao, Jianshu Zeng, Alex Zhou, Shijia Ge, Xuan Shangguan, Yazhe Wang, Yexing Wan, Zelin Zheng, Jay Zhu, Xiping Li, Di Wu, Yongli Wang, Lingyu He, Zhiqi Jia, Sihang Wu, Xiao He",
+    "year": "2026",
+    "source": "arXiv:2610.23479",
+    "url": "https://arxiv.org/abs/2610.23479",
+    "alias": "HexaShell",
+    "summary": "为编码智能体提供统一的观察和控制环境，在仿真与真机间执行任务。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "HexaShell"
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "name": "OpenRUA",
+    "title": "OpenRUA: Robot-Use Agents Are Zero-Shot Visuomotor Policies",
+    "authors": "Zhaoyang Chu, Earl T. Barr, Claire Le Goues, Peter O'Hearn, Mark Harman, Federica Sarro, He Ye",
+    "year": "2026",
+    "source": "arXiv:2610.02459",
+    "url": "https://arxiv.org/abs/2610.02459",
+    "alias": "OpenRUA",
+    "summary": "让编码智能体通过机器人接口读取反馈、调试并执行操作。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "OpenRUA"
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "name": "Mibot-RUA",
+    "title": "Mibot-RUA: A Harness for In-Loop Self-Improving Embodied Agents",
+    "authors": "Yutao Fan, Li Kang, Zhenyang Ni, Jiwen Yu, Heng Zhou, Yiran Qin, Tao Kong",
+    "year": "2026",
+    "source": "开源项目",
+    "url": "https://github.com/ffanyt/Mibot-RUA-Preview",
+    "alias": "Mibot-RUA",
+    "summary": "通过代码控制、执行反馈与重复练习，持续修正机器人程序。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "Mibot-RUA"
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "name": "VIA",
+    "title": "VIA: Visual Interface Agent for Robot Control",
+    "authors": "Hengyuan Hu, Jensen Gao, Priya Sundaresan, Satvik Sharma, Jeannette Bohg, Dorsa Sadigh",
+    "year": "2026",
+    "source": "arXiv:2607.11119",
+    "url": "https://arxiv.org/abs/2607.11119",
+    "alias": "VIA",
+    "summary": "在视觉界面中操纵虚拟夹爪设定目标，再调用控制器抵达航点。",
+    "positions": [
+      {
+        "code": "33f",
+        "label": "VIA"
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "name": "CoRAL",
+    "title": "CoRAL: Contact-Rich Adaptive LLM-based Control for Robotic Manipulation",
+    "authors": "Berk Çiçek, Mert K. Er, Ozgur S. Oguz",
+    "year": "2026",
+    "source": "arXiv:2605.02600",
+    "url": "https://arxiv.org/abs/2605.02600",
+    "alias": "CoRAL",
+    "summary": "根据接触操作反馈调整代价函数，由模型预测控制器求解动作。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "CoRAL"
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "name": "CaP-X / CaP-RL",
+    "title": "CaP-X: A Framework for Benchmarking and Improving Coding Agents for Robot Manipulation",
+    "authors": "Letian Fu, Justin Yu, Karim El-Refai, Ethan Kou, Haoru Xue, Huang Huang, Wenli Xiao, Guanzhi Wang, Dantong Niu, Fei-Fei Li, Guanya Shi, Jiajun Wu, Shankar Sastry, Yuke Zhu, Ken Goldberg, Linxi \"Jim\" Fan",
+    "year": "2026",
+    "source": "arXiv:2603.22435",
+    "url": "https://arxiv.org/abs/2603.22435",
+    "alias": "CaP-X / CaP-RL / CaP-Bench",
+    "summary": "CaP-X 提供基准与接口，CaP-RL 使用可验证奖励训练编码智能体。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "CaP-X"
+      },
+      {
+        "code": "33tc",
+        "label": "CaP-RL"
+      }
+    ],
+    "note": "该论文同时介绍 CaP-X、CaP-RL 和 CaP-Bench。"
+  },
+  {
+    "id": 64,
+    "name": "Fast-RUA",
+    "title": "Fast-RUA: Post-Training a Real-Time Robot-Use Agent",
+    "authors": "Yanjiang Guo, Haodong Yan, Zhide Zhong, Tun Ban, Jingyue Gao, Xiang Ji, Chenxin Liu, Yichen Liu, Qingzhou Lu, Yibo Ma, Chengming Shi, Qingyuan Yang, Puzhen Yuan, Shunkai Zhou, Xiang Zhu, Haoang Li, Jianyu Chen",
+    "year": "2026",
+    "source": "arXiv:2612.06021",
+    "url": "https://arxiv.org/abs/2612.06021",
+    "alias": "Fast-RUA",
+    "summary": "把几何计算交给工具，结合监督微调和强化学习缩短每轮推理。",
+    "positions": [
+      {
+        "code": "33tc",
+        "label": "Fast-RUA"
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "name": "Lento 1.0",
+    "title": "Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces",
+    "authors": "Yixian Zhang, Yi Nie, Zuojun Li, Huanming Zhang, Jing Wei, Zhipeng Hu, Wenbo Li, Jiakai Zhou, Ke Cheng, Xu Fu, Zhijun Chen, Chunyang Zhu, Xin Xu, Jiaji Rao, Xi Luo, Lei Ke, Wenhao Tang, Qiuyi Gu, Xu Chen, Rui Ao, Kangyu Li, Minhang Huang, Chao Chen, Yuzhuo Miao, Jialin Zhang, Baodong Wu, Quanlu Zhang, Boxun Li, Wenbo Ding, Yu Wang, Feng Gao, Chao Yu",
+    "year": "2026",
+    "source": "arXiv:2612.18627",
+    "url": "https://arxiv.org/abs/2612.18627",
+    "alias": "Lento 1.0",
+    "summary": "用精简的末端控制接口和本地、云端协同降低响应延迟。",
+    "positions": [
+      {
+        "code": "33t",
+        "label": "Lento 1.0"
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "name": "PEAR",
+    "title": "Training Reasoning Models in Simulation to Natively Use Real Robots",
+    "authors": "Jiaming Tang, Zhuoyang Zhang, Junxian Guo, Fangzhou Zhao, Yilong Zhao, Zekai Li, Xingyang Li, Yuyang Zhao, Song Bian, Zhijian Liu, Song Han",
+    "year": "2026",
+    "source": "arXiv:2611.18562",
+    "url": "https://arxiv.org/abs/2611.18562",
+    "alias": "PEAR",
+    "summary": "通过仿真强化学习训练推理模型直接使用机器人控制接口。",
+    "positions": [
+      {
+        "code": "33t",
+        "label": "PEAR"
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "name": "FlashRUA",
+    "title": "FlashRUA: Slow-Early, Fast-Late Robot-Use Agents via Amortized Action Queues, Quick Preemption, and Queue-Level RL",
+    "authors": "Lin Yao",
+    "year": "2026",
+    "source": "arXiv:2612.13580",
+    "url": "https://arxiv.org/abs/2612.13580",
+    "alias": "FlashRUA / Quick Spotter",
+    "summary": "把动作生成与快速停止判断解耦，通过可抢占队列减少慢模型调用。",
+    "positions": [
+      {
+        "code": "33dc",
+        "label": "FlashRUA"
+      }
+    ],
+    "note": "此处将 Quick Spotter 归入 FlashRUA 的视觉 Spotter 模块。"
+  },
+  {
+    "id": 68,
+    "name": "PyRUA-Lean",
+    "title": "Fewer Tokens, Better Action: GPT-6 Astra Robot Agents with 14% Higher Success Rate but 65% Fewer Tokens",
+    "authors": "Ruiyang Si, Jianxin Bi, Shunyu Yang, Rui Ni, Wenbo Huang, Qiang Wang, Shulong Jiang, Yintianrun Zhang, Feixiang Ruan, Kewei Zhang, Duomin Wang, Xiuyu Li, Haiwen Feng, Zhen Dong, Daquan Zhou",
+    "year": "2026",
+    "source": "arXiv:2610.01939",
+    "url": "https://arxiv.org/abs/2610.01939",
+    "alias": "PyRUA-Lean",
+    "summary": "精简编码智能体的上下文与工具接口，用较少词元完成机器人控制。",
+    "positions": [
+      {
+        "code": "33fc",
+        "label": "PyRUA-Lean"
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "name": "PyRUA-Coder",
+    "title": "PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent",
+    "authors": "Ruiyang Si, Guodong Lv, Jiayu Huang, Haoqing Wang, Xiaoyi Zhang, Kewei Zhang, Feixiang Ruan, Yintianrun Zhang, Yufan Deng, Yichen Liu, Xu Huang, Ye Huang, Yihao Zhang, Hao Chen, Shukai Gong, Duomin Wang, Haiwen Feng, Xiuyu Li, Zhen Dong, Daquan Zhou",
+    "year": "2026",
+    "source": "arXiv:2612.17172",
+    "url": "https://arxiv.org/abs/2612.17172",
+    "alias": "PyRUA-Coder 1.0",
+    "summary": "训练低延迟编码模型，生成并执行面向开放场景的机器人操作程序。",
+    "positions": [
+      {
+        "code": "33tc",
+        "label": "PyRUA-Coder"
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "name": "ASPIRE",
+    "title": "ASPIRE: Agentic /Skills Discovery for Robotics",
+    "authors": "Runyu Lu, Yubo Wu, Ethan Kou, Haotian Lin, Letian Fu, Wenli Xiao, Ajay Mandlekar, Yinzhen Xu, Guanya Shi, Ken Goldberg, Ang Chen, Mosharaf Chowdhury, Jan Kautz, Yuke Zhu, Linxi \"Jim\" Fan, Guanzhi Wang",
+    "year": "2026",
+    "source": "arXiv:2607.00272",
+    "url": "https://arxiv.org/abs/2607.00272",
+    "alias": "ASPIRE",
+    "summary": "根据执行日志诊断并修复控制程序，把验证有效的修改写入可复用技能库。",
+    "positions": [
+      {
+        "code": "34fc",
+        "label": "ASPIRE"
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "name": "Playful / RATs",
+    "title": "Playful Agentic Robot Learning",
+    "authors": "Junyi Zhang, Jiaxin Ge, Hanjun Yoo, Letian Fu, Zihan Yang, Yaowei Liu, Raj Saravanan, Shaofeng Yin, Justin Yu, Dantong Niu, Zirui Wang, Roei Herzig, Ken Goldberg, Yutong Bai, David M. Chan, Ion Stoica, Angjoo Kanazawa, Jiahui Lei, Haiwen Feng, Trevor Darrell",
+    "year": "2026",
+    "source": "CoRL 2026",
+    "url": "https://playful-rats.github.io/",
+    "alias": "Playful / RATs",
+    "summary": "智能体自主出题、练习和重试，在下游任务到来前积累代码技能。",
+    "positions": [
+      {
+        "code": "34fc",
+        "label": "Playful / RATs"
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "name": "ENPIRE",
+    "title": "ENPIRE: Agentic Robot Policy Self-Improvement in the Real World",
+    "authors": "Wenli Xiao, Jia Xie, Tonghe Zhang, Haotian Lin, Letian \"Max\" Fu, Haoru Xue, Jalen Lu, Yi Yang, Cunxi Dai, Zi Wang, Jimmy Wu, Guanzhi Wang, S. Shankar Sastry, Ken Goldberg, Linxi \"Jim\" Fan, Yuke Zhu, Guanya Shi",
+    "year": "2026",
+    "source": "arXiv:2606.19980",
+    "url": "https://arxiv.org/abs/2606.19980",
+    "alias": "ENPIRE",
+    "summary": "自动复位真机场景、执行与验证策略，由编码智能体分析日志并改进训练过程。",
+    "positions": [
+      {
+        "code": "34fc",
+        "label": "ENPIRE"
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "name": "PyRUA-REAL",
+    "title": "PyRUA-REAL: Robot Exploration and Adaptive Learning through RSI in the Real World",
+    "authors": "Qiang Wang, Jianxin Bi, Shulong Jiang, Ruiyang Si, Wenbo Huang, Kaiqi Chen, Jiaxin Li, Liyun Li, Xuanyi Li, Daquan Zhou",
+    "year": "2026",
+    "source": "arXiv:2611.06768",
+    "url": "https://arxiv.org/abs/2611.06768",
+    "alias": "PyRUA-REAL",
+    "summary": "通过真机探索迭代程序，将经验保存为持久记忆与可独立执行的技能。",
+    "positions": [
+      {
+        "code": "34fc",
+        "label": "PyRUA-REAL"
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "name": "VLA-Tug",
+    "title": "Failure Prediction and Classification in Vision-Language-Action Models Via Calibrated Latent Probing",
+    "authors": "Michal P. Podolinsky, Yunhao Yang, Daniel Little, Hong Lu, Rohan Siva, Olin Goudey, Neel P. Bhatt, Matthias Scheutz, Ufuk Topcu",
+    "year": "2026",
+    "source": "arXiv:2611.08425",
+    "url": "https://arxiv.org/abs/2611.08425",
+    "alias": "VLA-Tug",
+    "summary": "从 VLA 隐层特征预测失败风险及失败类型。",
+    "positions": [],
+    "note": "此处的 VLA-Tug 仅指使用风险分数的版本（score-only），不涉及失败类型分类。"
+  },
+  {
+    "id": 75,
+    "name": "Backtrack",
+    "title": "If at First You Don't Succeed, Backtrack: Lightweight Recovery for Frozen VLAs",
+    "authors": "Thomas Landeg, Thierry Tambe",
+    "year": "2026",
+    "source": "arXiv:2610.32941",
+    "url": "https://arxiv.org/abs/2610.32941",
+    "alias": "Backtrack",
+    "summary": "为冻结 VLA 配置轻量失败检测与恢复机制。",
+    "positions": []
+  },
+  {
+    "id": 76,
+    "name": "SAFE-LSTM",
+    "title": "SAFE: Multitask Failure Detection for Vision-Language-Action Models",
+    "authors": "Qiao Gu, Yuanliang Ju, Shengxiang Sun, Igor Gilitschenski, Haruki Nishimura, Masha Itkina, Florian Shkurti",
+    "year": "2025",
+    "source": "arXiv:2506.09937",
+    "url": "https://arxiv.org/abs/2506.09937",
+    "alias": "SAFE / SAFE-LSTM",
+    "summary": "通过学习策略执行特征，跨任务识别潜在失败。",
+    "positions": [],
+    "note": "SAFE-LSTM 与固定阈值版本合并列出。"
+  },
+  {
+    "id": 77,
+    "name": "GPT-6.2 Sol",
+    "title": "Introducing GPT-6.2 Astra and Sol",
+    "authors": "OpenAI",
+    "year": "2026",
+    "source": "模型说明",
+    "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "alias": "GPT-6.2 Sol",
+    "summary": "真机代码控制实验中涉及的模型说明。",
+    "positions": []
+  },
+  {
+    "id": 78,
+    "name": "RoboDojo",
+    "title": "RoboDojo: A Unified Sim-and-Real Benchmark for Comprehensive Evaluation of Generalist Robot Manipulation Policies",
+    "authors": "Tianxing Chen, Yue Chen, Zixuan Li, Junyuan Tang, Kailun Su, Haoran Lu, Weijie Wan, Baijun Chen, Songling Liu, Haowen Yan, Honghao Su, Zhiyang Dou, Kaixuan Wang, Dandan Zhang, Yunze Liu, Yan Qin, Qiwei Liang, Qiwei Wu, Zijian Lin, Wenwei Lin, Yuran Wang, Minghua He, Tianshu Wu, Ruihai Wu, Jingquan Zhou, Kai-Chong Lei, Haibao Yu, Yuanfeng Ji, Weiyang Jin, Guanyu Lin, Xiaofan Li, Qi Xiong, Renjing Xu, Zhongyu Li, Wenhao Chai, Enze Xie, Ziwei Wang, Yao Mu, Hao Dong, Wojciech Matusik, Mingyu Ding, Wenbo Ding, Ping Luo, Masayoshi Tomizuka",
+    "year": "2026",
+    "source": "arXiv:2607.04434",
+    "url": "https://arxiv.org/abs/2607.04434",
+    "alias": "RoboDojo",
+    "summary": "面向通用机器人操作策略的仿真与真机评测基准。",
+    "positions": []
+  },
+  {
+    "id": 79,
+    "name": "GPT-6 Astra",
+    "title": "GPT-6 Astra: A New Generation of Intelligence",
+    "authors": "OpenAI",
+    "year": "2026",
+    "source": "模型说明",
+    "url": "https://openai.com/index/gpt-6-astra/",
+    "alias": "GPT-6 Astra",
+    "summary": "多项机器人智能体研究使用的基础模型。",
+    "positions": []
+  },
+  {
+    "id": 80,
+    "name": "PyRUA-DataFarm",
+    "title": "PyRUA-DataFarm: LLM Agent as a Cost-Efficient Teleoperator for Real-Ready Robot Data",
+    "authors": "Kewei Zhang, Juncheng Ma, Guodong Lv, Duomin Wang, Feixiang Ruan, Ruiyang Si, Chuanrui Zhang, Yuxuan Chen, Hao Chen, Yichen Liu, Yintianrun Zhang, Yufan Deng, Enze Xie, Daquan Zhou",
+    "year": "2026",
+    "source": "arXiv:2611.05320",
+    "url": "https://arxiv.org/abs/2611.05320",
+    "alias": "PyRUA-DataFarm",
+    "summary": "用语言模型智能体充当遥操作员，采集可用于策略训练的操作数据。",
+    "positions": []
+  },
+  {
+    "id": 81,
+    "name": "FIPER",
+    "title": "Failure Prediction at Runtime for Generative Robot Policies",
+    "authors": "Ralf Römer, Adrian Kobras, Luca Worbis, Angela P. Schoellig",
+    "year": "2025",
+    "source": "arXiv:2510.09459",
+    "url": "https://arxiv.org/abs/2510.09459",
+    "alias": "FIPER",
+    "summary": "在运行中从生成式策略的行为信号预判失败。",
+    "positions": []
+  },
+  {
+    "id": 82,
+    "name": "FAIL-Detect",
+    "title": "Can We Detect Failures Without Failure Data? Uncertainty-Aware Runtime Failure Detection for Imitation Learning Policies",
+    "authors": "Chen Xu, Tony Khuong Nguyen, Emma Dixon, Christopher Rodriguez, Patrick Miller, Robert Lee, Paarth Shah, Rares Ambrus, Haruki Nishimura, Masha Itkina",
+    "year": "2025",
+    "source": "arXiv:2503.08558",
+    "url": "https://arxiv.org/abs/2503.08558",
+    "alias": "FAIL-Detect",
+    "summary": "在缺少失败样本时，利用不确定性和保形预测进行运行时失败检测。",
+    "positions": []
+  },
+  {
+    "id": 83,
+    "name": "VLA-FAIL",
+    "title": "VLA-FAIL: Efficient Task Failure Detection for Finetuned Vision-Language-Action Models",
+    "authors": "Florian Seligmann, Emiliyan Gospodinov, Enes Ulas Dincer, Gerhard Neumann",
+    "year": "2026",
+    "source": "arXiv:2606.21386",
+    "url": "https://arxiv.org/abs/2606.21386",
+    "alias": "VLA-FAIL",
+    "summary": "针对微调后的视觉语言动作模型进行轻量任务失败检测。",
+    "positions": []
+  },
+  {
+    "id": 84,
+    "name": "RoboBrain 2.0",
+    "title": "RoboBrain 2.0 Technical Report",
+    "authors": "BAAI RoboBrain Team",
+    "year": "2025",
+    "source": "arXiv:2507.02029",
+    "url": "https://arxiv.org/abs/2507.02029",
+    "alias": "RoboBrain 2.0",
+    "summary": "具身感知和空间推理的基础模型技术报告。",
+    "positions": []
+  },
+  {
+    "id": 85,
+    "name": "RynnBrain 1.1",
+    "title": "RynnBrain 1.1: Towards More Capable and Generalizable Embodied Foundation Model",
+    "authors": "Kehan Li, Bohan Hou, Minghao Zhu, Tianyi Zhang, Zesen Cheng, Zhikai Wang, Sicong Leng, Xin Li, Xiao Lin, Biying Yao, Minghua Zeng, Jiangpin Liu, Ronghao Dang, Jiayan Guo, Siteng Huang, Haoyu Zhao, Heng Ping, Yaxi Zhao, Tong Zhao, Kexiang Wang, Tong Lu, Shengke Xue, Jiahao Tang, Yulei Wang, Zejing Wang, Jianwei Gao, Shijian Lu, Chengju Liu, Jianfei Yang, Mingxiu Chen, Deli Zhao",
+    "year": "2026",
+    "source": "arXiv:2607.17977",
+    "url": "https://arxiv.org/abs/2607.17977",
+    "alias": "RynnBrain 1.1",
+    "summary": "面向具身任务泛化的基础模型更新。",
+    "positions": []
+  },
+  {
+    "id": 86,
+    "name": "PaLM-E",
+    "title": "PaLM-E: An Embodied Multimodal Language Model",
+    "authors": "Danny Driess, Fei Xia, Mehdi S. M. Sajjadi, Corey Lynch, Aakanksha Chowdhery, Brian Ichter, Ayzaan Wahid, Jonathan Tompson, Quan Vuong, Tianhe Yu, Wenlong Huang, Yevgen Chebotar, Pierre Sermanet, Daniel Duckworth, Sergey Levine, Vincent Vanhoucke, Karol Hausman, Marc Toussaint, Klaus Greff, Andy Zeng, Igor Mordatch, Pete Florence",
+    "year": "2023",
+    "source": "arXiv:2303.03378",
+    "url": "https://arxiv.org/abs/2303.03378",
+    "alias": "PaLM-E",
+    "summary": "把传感器信息注入语言模型，支持具身推理与任务规划。",
+    "positions": []
+  },
+  {
+    "id": 87,
+    "name": "KnowNo",
+    "title": "Robots That Ask For Help: Uncertainty Alignment for Large Language Model Planners",
+    "authors": "Allen Z. Ren, Anushri Dixit, Alexandra Bodrova, Sumeet Singh, Stephen Tu, Noah Brown, Peng Xu, Leila Takayama, Fei Xia, Jake Varley, Zhenjia Xu, Dorsa Sadigh, Andy Zeng, Anirudha Majumdar",
+    "year": "2023",
+    "source": "arXiv:2307.01928",
+    "url": "https://arxiv.org/abs/2307.01928",
+    "alias": "KnowNo",
+    "summary": "在不确定时向人类求助，降低语言规划中的决策风险。",
+    "positions": []
+  },
+  {
+    "id": 88,
+    "name": "Socratic Models",
+    "title": "Socratic Models: Composing Zero-Shot Multimodal Reasoning with Language",
+    "authors": "Andy Zeng, Maria Attarian, Brian Ichter, Krzysztof Choromanski, Adrian Wong, Stefan Welker, Federico Tombari, Aveek Purohit, Michael Ryoo, Vikas Sindhwani, Johnny Lee, Vincent Vanhoucke, Pete Florence",
+    "year": "2022",
+    "source": "arXiv:2204.00598",
+    "url": "https://arxiv.org/abs/2204.00598",
+    "alias": "Socratic Models",
+    "summary": "用自然语言连接不同模态的预训练模型，完成组合推理。",
+    "positions": []
+  },
+  {
+    "id": 89,
+    "name": "SayPlan",
+    "title": "SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning",
+    "authors": "Krishan Rana, Jesse Haviland, Sourav Garg, Jad Abou-Chakra, Ian Reid, Niko Suenderhauf",
+    "year": "2023",
+    "source": "arXiv:2307.06135",
+    "url": "https://arxiv.org/abs/2307.06135",
+    "alias": "SayPlan",
+    "summary": "结合三维场景图与仿真反馈迭代生成长程任务计划。",
+    "positions": []
+  },
+  {
+    "id": 90,
+    "name": "Instruct2Act",
+    "title": "Instruct2Act: Mapping Multi-modality Instructions to Robotic Actions with Large Language Model",
+    "authors": "Siyuan Huang, Zhengkai Jiang, Hao Dong, Yu Qiao, Peng Gao, Hongsheng Li",
+    "year": "2023",
+    "source": "arXiv:2305.11176",
+    "url": "https://arxiv.org/abs/2305.11176",
+    "alias": "Instruct2Act",
+    "summary": "用大语言模型生成程序，将多模态指令转成动作。",
+    "positions": []
+  },
+  {
+    "id": 91,
+    "name": "RoCo",
+    "title": "RoCo: Dialectic Multi-Robot Collaboration with Large Language Models",
+    "authors": "Zhao Mandi, Shreeya Jain, Shuran Song",
+    "year": "2023",
+    "source": "arXiv:2307.04738",
+    "url": "https://arxiv.org/abs/2307.04738",
+    "alias": "RoCo",
+    "summary": "借助多智能体对话和碰撞反馈协调多台机器人的运动。",
+    "positions": []
+  },
+  {
+    "id": 92,
+    "name": "LIBERO",
+    "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning",
+    "authors": "Bo Liu, Yifeng Zhu, Chongkai Gao, Yihao Feng, Qiang Liu, Yuke Zhu, Peter Stone",
+    "year": "2023",
+    "source": "arXiv:2306.03310",
+    "url": "https://arxiv.org/abs/2306.03310",
+    "alias": "LIBERO",
+    "summary": "评估终身机器人学习中的任务迁移与知识保留。",
+    "positions": []
+  },
+  {
+    "id": 93,
+    "name": "LIBERO-PRO",
+    "title": "LIBERO-PRO: Towards Robust and Fair Evaluation of Vision-Language-Action Models Beyond Memorization",
+    "authors": "Xueyang Zhou, Yangming Xu, Guiyao Tie, Yongchao Chen, Guowen Zhang, Duanfeng Chu, Pan Zhou, Lichao Sun",
+    "year": "2025",
+    "source": "arXiv:2510.03827",
+    "url": "https://arxiv.org/abs/2510.03827",
+    "alias": "LIBERO-PRO",
+    "summary": "通过扰动操作条件检验策略能否泛化到记忆以外的场景。",
+    "positions": []
+  },
+  {
+    "id": 94,
+    "name": "Isaac Sim",
+    "title": "Isaac Sim: Robotics Simulation and Synthetic Data Generation",
+    "authors": "NVIDIA",
+    "year": "在线版",
+    "source": "仿真平台",
+    "url": "https://developer.nvidia.com/isaac/sim/",
+    "alias": "Isaac Sim",
+    "summary": "用于构建、测试机器人任务并生成合成数据的仿真平台。",
+    "positions": []
+  },
+  {
+    "id": 95,
+    "name": "Recova",
+    "title": "Recova: Agent-Guided Failure Recovery for Autonomous Robotic Manipulation",
+    "authors": "Isabella Liu, An-Chieh Cheng, Johan Bjorck, Zhiding Yu, Hongxu Yin, Jan Kautz, Linxi Fan, Yuke Zhu, Sifei Liu",
+    "year": "2026",
+    "source": "arXiv:2610.01178",
+    "url": "https://arxiv.org/abs/2610.01178",
+    "alias": "Recova",
+    "summary": "监控模型触发独立的恢复策略，并用验证通过的恢复经验和人工示范分轮更新。",
+    "positions": []
+  },
+  {
+    "id": 96,
+    "name": "Ora",
+    "title": "Ora: Real-Time, Long-Context Robot Intelligence",
+    "authors": "Amazon FAR, UC Berkeley, Carnegie Mellon University",
+    "year": "2026",
+    "source": "项目主页",
+    "url": "https://ora-omni.github.io/#dagger",
+    "alias": "Ora / Agentic DAgger / ROMA",
+    "summary": "在仿真中，外部模型用语言指导纠偏，Ora 自行生成恢复动作。团队将恢复轨迹用于后续训练。",
+    "positions": [
+      {
+        "code": "14t",
+        "label": "Ora · Agentic DAgger"
+      }
+    ],
+    "repo": "https://github.com/amazon-far/Ora",
+    "note": "这里按 Agentic DAgger 的训练流程归类。原生 Ora 将推理和机器人动作交织在同一序列中，执行期间也能接收外部语言指导。仿真纠偏数据用于后续训练，尚不足以证明真机会在部署中持续自主更新。"
+  }
+]
+</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),all=s=>Array.from(document.querySelectorAll(s)),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const marks={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',list:'M3 5h18v14H3z M3 10h18M3 15h18M9 5v14',database:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',search:'M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',info:'M12 11v6m0-10v.3M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',plus:'M5 12h14M12 5v14',out:'M6 18 19 5M7 5h12v12',refresh:'M3 11a9 9 0 1 1 2 7M3 4v7h7',down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',close:'M5 5l14 14M5 19 19 5',right:'M5 12h14M13 6l6 6-6 6',copy:'M8 8h13v13H8zM4 16H3V3h13v1'};
+const icon=s=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[s]+'"/></svg>';
+const initial='<!doctype html>\n'+document.documentElement.outerHTML;
+all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const X=['','步级反应映射','单次规划','回合内多轮闭环','跨回合部署演进'],xs=['','当前观测驱动动作','先生成计划或目标','执行中反复观察与纠偏','经验改变后续部署'],Y=['','隐式神经动作','神经与显式混合','显式符号与几何'],ys=['','端到端动作策略','规划与底层策略','代码与空间约束'],mode={f:'冻结免训练',t:'专用后训练',d:'双态'},titles={31:'单步几何映射',32:'空间定位与代码规划',33:'RUA 与工具调用',34:'积累可复用技能',21:'空间与关键帧策略',22:'子任务规划与约束',23:'策略编排与动态切换',24:'复用轨迹与重建场景',11:'原生 VLA 与动作策略',12:'推理与轨迹生成',13:'长上下文与自主纠偏',14:'跨轮更新策略权重'},cols=['','#485e76','#b86a08','#cd5014','#b3274b'];
+const state={a:'',code:false,tab:'map',order:'id',dir:1},source=JSON.parse($('seed').textContent),panel=$('panel');
+let db=source.slice(),visible=[],timer,changed=false;
+const opts=(obj,value)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'" '+(k==value?'selected':'')+'>'+esc(v)+'</option>').join('');
+const xopts=X.map((t,i)=>i?'X'+i+'  '+t:'全部时间跨度'),yopts=Y.map((t,i)=>i?'Y'+i+'  '+t:'全部表征基底');
+$('x').innerHTML=opts(xopts,0);$('y').innerHTML=opts(yopts,0);
+const badge=c=>'<i class="dot '+c[2]+'"></i>',code=c=>c.endsWith('c')?'<span class="code">&lt;/&gt;</span>':'',coord=c=>'X'+c[1]+' × Y'+c[0],at=i=>db.find(r=>r.id===+i),loc=p=>'<span title="'+esc(p.label+' · '+mode[p.code[2]])+'" class="loc y'+p.code[0]+'">'+badge(p.code)+coord(p.code)+code(p.code)+'</span>';
+const clean=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/π/g,'pi').replace(/[\s_·\-–.]/g,'');
+function years(){const year=$('year').value;$('year').innerHTML='<option value="">全部年份</option>'+Array.from(new Set(db.map(r=>r.year))).sort((a,b)=>(+b||0)-(+a||0)).map(y=>'<option>'+esc(y)+'</option>').join('');$('year').value=Array.from($('year').options).some(o=>o.value===year)?year:''}
+function draw(){
+ const key=$('q').value.trim().split(/\s+/).map(clean),x=+$('x').value,y=+$('y').value,yr=$('year').value,scope=$('scope').value;
+ const match=p=>(!x||x==p.code[1])&&(!y||y==p.code[0])&&(!state.a||state.a==p.code[2])&&(!state.code||p.code.endsWith('c'));
+ const items=db.filter(r=>!yr||r.year===yr).filter(r=>{const txt=clean([r.name,r.id,r.title,r.authors,r.source,r.url,r.summary,r.alias,...r.positions.map(p=>p.label)].join(' '));return key.every(k=>k==="ora"?clean(r.name)==="ora":txt.includes(k))});
+ const mapped=items.filter(r=>r.positions.some(match)),extra=x||y||state.a||state.code?[]:items.filter(r=>!r.positions.length);
+ visible=(scope==='other'?extra:scope==='mapped'?mapped:mapped.concat(extra)).slice().sort((a,b)=>(state.order==='id'?a.id-b.id:((+a.year||0)-(+b.year||0)))*state.dir||a.id-b.id);
+ const ct=db.filter(r=>r.positions.length).length;
+ $('stats').innerHTML='<span><strong>'+ct+'</strong>项工作</span><span><strong>'+db.length+'</strong>条来源</span>';
+ $('mapArea').hidden=state.tab!=='map';$('mapTab').classList.toggle('on',state.tab==='map');$('tableTab').classList.toggle('on',state.tab==='table');
+ $('mapTab').setAttribute('aria-pressed',state.tab==='map');$('tableTab').setAttribute('aria-pressed',state.tab==='table');
+ $('result').innerHTML='<span class="filtermark">'+(state.tab==='map'?'匹配 '+mapped.length+' / '+ct+' 项工作':'显示 '+visible.length+' / '+db.length+' 条来源')+'</span>'+(extra.length&&$('q').value&&state.tab==='map'?'<button class="plain" id="more">另有 '+extra.length+' 条补充资料 ↗</button>':'');
+ if($('more'))$('more').onclick=()=>switchView('table','all');
+ $('feature').hidden=!at(96)||at(96).name!=='Ora';
+ all('[data-filter]').forEach(el=>{let b=el.dataset.filter==='c'?state.code:el.dataset.filter===state.a;el.classList.toggle('active',b);el.setAttribute('aria-pressed',b)});
+ let html='<div class="corner"><span>反馈时间跨度 →</span><span>表征基底 ↓</span></div>';
+ for(let i=1;i<=4;i++)html+='<button class="axis '+(i===x?'sel':'')+'" data-x="'+i+'" style="--x:'+cols[i]+'"><span><b>X'+i+'</b>'+X[i]+'</span><small>'+xs[i]+'</small></button>';
+ for(let j=3;j>=1;j--){
+ html+='<button class="side y'+j+(j===y?' sel':'')+'" data-y="'+j+'"><b>Y'+j+'</b><strong>'+Y[j]+'</strong><small>'+ys[j]+'</small></button>';
+ for(let i=1;i<=4;i++){
+ const k=''+j+i;let tags=[],ids=new Set();
+ for(let r of mapped)for(let p of r.positions)if(p.code.startsWith(k)&&match(p)){
+ ids.add(r.id);const c=p.code;
+ const tt=esc(p.label+' · '+r.year+' · '+mode[c[2]]+'\n'+r.summary);
+ const tag='<button class="tag '+c[2]+(r.id===96?' ora':'')+'" data-id="'+r.id+'" title="'+tt+'">'+badge(c)+esc(p.label)+code(c)+'</button>';
+ if(r.id===96)tags.unshift(tag);else tags.push(tag)}
+ let inactive=(y&&j!=y)||(x&&i!=x);
+ html+='<div class="cell y'+j+(inactive?' off':'')+(y===j&&i===x?' sel':'')+'"><div class="mobile">X'+i+'　'+X[i]+'</div><button class="celltitle" data-cell="'+k+'" title="筛选 '+coord(k)+'"><span>'+titles[k]+'</span><small>'+ids.size+'</small></button><div class="chips">'+(tags.join('')||(k==='31'&&!db.some(r=>r.positions.some(p=>p.code.startsWith(k)))?'<div class="vacant">暂未收录这一组合的工作。</div>':'<div class="empty">'+(inactive?'—':'暂无匹配工作')+'</div>'))+'</div></div>'
+ }}
+ $('board').innerHTML=html;
+ $('n').textContent=visible.length+' 条';$('copy').disabled=$('csv').disabled=!visible.length;
+ all('[data-sort]').forEach(b=>b.textContent=(b.dataset.sort==='id'?'编号':'年份')+(state.order===b.dataset.sort?(state.dir===1?' ↑':' ↓'):' ↕'));
+ $('rows').innerHTML=visible.map(r=>'<tr><td class="refno">['+r.id+']</td><td><button class="topic" data-id="'+r.id+'">'+esc(r.name)+'</button></td><td>'+esc(r.year)+'</td><td><div class="pub">'+esc(r.title)+'</div><div class="sub">'+esc(shortAuthor(r))+'　'+esc(r.source)+'</div></td><td>'+(r.positions.map(loc).join('')||'<span class="muted">补充资料</span>')+'</td><td>'+esc(r.summary)+'</td><td><a class="outside" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">原文 '+icon('out')+'</a></td></tr>').join('')||'<tr><td colspan="7" class="nores">当前筛选没有匹配的文献。 <button class="spot" id="clear">清除筛选</button></td></tr>';
+ if($('clear'))$('clear').onclick=reset;$('tablebox').scrollTop=0;
+}
+function shortAuthor(r){let a=r.authors.split(', ');return a.length>3?a.slice(0,3).join(', ')+', et al.':r.authors}
+function ref(r){return '['+r.id+'] '+shortAuthor(r).replace(/\.$/,'')+'. '+r.title+'. '+r.source+(r.source.includes(r.year)?'':', '+r.year)+'. '+r.url}
+function reset(){state.a='';state.code=false;$('x').value=$('y').value='0';$('q').value=$('year').value='';$('scope').value=state.tab==='table'?'all':'mapped';draw()}
+function switchView(tab,scope){state.tab=tab;$('scope').value=scope||(tab==='table'?'all':'mapped');draw();window.scrollTo(0,0)}
+$('mapTab').onclick=()=>switchView('map');$('tableTab').onclick=()=>switchView('table');$('reset').onclick=reset;
+$('q').oninput=draw;for(let id of ['year','x','y'])$(id).onchange=()=>{if(id!=='year'&&$('scope').value==='other')$('scope').value='mapped';draw()};
+$('scope').onchange=()=>{if($('scope').value==='other'){state.a='';state.code=false;$('x').value=$('y').value='0'}draw()};
+all('[data-filter]').forEach(b=>b.onclick=()=>{const m=b.dataset.filter;if(m==='c')state.code=!state.code;else state.a=state.a===m?'':m;if($('scope').value==='other')$('scope').value='mapped';draw()});
+all('[data-sort]').forEach(b=>b.onclick=()=>{state.dir=state.order===b.dataset.sort?-state.dir:b.dataset.sort==='id'?1:-1;state.order=b.dataset.sort;draw()});
+$('board').onclick=e=>{let b=e.target.closest('button');if(!b)return;let {x,y,cell}=b.dataset;if(!x&&!y&&!cell)return;
+ if(cell){let same=$('x').value===cell[1]&&$('y').value===cell[0];$('x').value=same?'0':cell[1];$('y').value=same?'0':cell[0]}
+ if(x)$('x').value=$('x').value===x?'0':x;if(y)$('y').value=$('y').value===y?'0':y;$('scope').value='mapped';draw()};
+document.addEventListener('click',e=>{let t=e.target.closest('[data-id]');if(t)detail(at(t.dataset.id))});
+for(let ev of ['mouseover','mouseout'])$('board').addEventListener(ev,e=>{let t=e.target.closest('[data-id]');if(t)all('.tag[data-id="'+t.dataset.id+'"]').forEach(n=>n.classList.toggle('related',ev==='mouseover'))});
+document.addEventListener('keydown',e=>{if(!panel.open&&e.key==='/'&&!e.ctrlKey&&e.target!==$('q')){e.preventDefault();$('q').focus()}});
+function pop(title,html){panel.innerHTML='<div class="spread cardhead"><h2>'+esc(title)+'</h2><button type="button" class="close" aria-label="关闭" id="close">'+icon('close')+'</button></div>'+html+'<div role="status" class="toast" id="inside" hidden></div>';$('close').onclick=()=>panel.close();if(!panel.open)panel.showModal();panel.scrollTop=0}
+panel.addEventListener('click',e=>{let r=panel.getBoundingClientRect();if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))panel.close()});
+function notify(msg){clearTimeout(timer);$('toast').hidden=true;let t=panel.open?$('inside'):$('toast');t.textContent=msg;t.hidden=false;timer=setTimeout(()=>t.hidden=true,3000)}
+function detail(r){
+ if(!r)return;
+ const explain={'14':'跨回合保留的是用于更新神经策略的恢复数据。'};
+ pop(r.name,'<div class="badge">['+r.id+']　'+esc(r.year)+'　'+esc(r.source)+'</div><h3 style="margin-top:7px">'+esc(r.title)+'</h3><p class="blurb">'+esc(r.summary)+'</p><div class="sect">图谱位置</div>'+(r.positions.map(p=>'<div class="posdetail y'+p.code[0]+'"><b>'+esc(p.label)+'　'+coord(p.code)+'</b><div>'+X[p.code[1]]+' / '+Y[p.code[0]]+' / '+mode[p.code[2]]+(p.code.endsWith('c')?' / 代码载体':'')+'</div>'+(r.id===96&&explain[p.code.slice(0,2)]?'<p>'+explain[p.code.slice(0,2)]+'</p>':'')+'</div>').join('')||'补充资料，未放入主图')+(r.note?'<p class="tip">'+esc(r.note)+'</p>':'')+'<div class="sect">作者或团队</div><div class="muted">'+esc(shortAuthor(r))+'</div>'+(r.authors.split(', ').length>3?'<details><summary>全部作者</summary>'+esc(r.authors)+'</details>':'')+'<footer><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" class="btn primary">'+(r.id===96?'Agentic DAgger':'查看原文')+icon('out')+'</a>'+(r.repo?'<a class="btn" href="'+esc(r.repo)+'" target="_blank" rel="noopener noreferrer">代码库</a>':'')+'<button id="one" class="btn">复制引用</button><button class="plain" id="edit">编辑</button></footer>');
+ $('one').onclick=()=>copyText(ref(r),1);$('edit').onclick=()=>edit(r)
+}
+$('feature').onclick=()=>detail(at(96));
+$('guide').onclick=()=>pop('如何读这张图','<h3>横轴 X　反馈时间跨度</h3>'+xs.slice(1).map((s,i)=>'<p><b>X'+(i+1)+'　'+X[i+1]+'</b>　'+s+'</p>').join('')+'<h3>纵轴 Y　表征与控制基底</h3>'+[3,2,1].map(i=>'<p><b>Y'+i+'　'+Y[i]+'</b>　'+ys[i]+'</p>').join('')+'<h3>圆点与边框　适配方式</h3><p>空心虚线表示冻结模型，实心表示专用训练，半实心表示同时涉及冻结与训练两种方式。&lt;/&gt; 标记以代码表达或执行控制的工作。</p><p class="tip">分类反映研究者对具体方法或实验配置的理解。同一来源的不同配置可以落在多个格子中。X4 包含跨回合经验复用及相关训练技术，未必都做过真机在线更新。图中按格统计，文献表按来源去重。项目和模型卡也收录在表中。</p>');
+
+
+function saveAs(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+async function copyText(txt,n){try{await navigator.clipboard.writeText(txt);notify('已复制 '+n+' 条引用')}catch{let t=document.createElement('textarea');t.value=txt;(panel.open?panel:document.body).append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();if(ok)notify('已复制 '+n+' 条引用');else{pop('复制引用','<textarea id="manual" rows="10" readonly></textarea>');$('manual').value=txt;$('manual').select()}}}
+$('copy').onclick=()=>copyText(visible.map(ref).join('\r\n'),visible.length);
+$('csv').onclick=()=>{let rows=[['编号','名称','标题','作者','年份','来源','位置（Y/X）','适配方式','控制形式','简介','原文','代码库','备注'],...visible.map(r=>[r.id,r.name,r.title,r.authors,r.year,r.source,r.positions.map(p=>'Y'+p.code[0]+' / X'+p.code[1]+' '+p.label).join('；')||'补充资料',r.positions.map(p=>mode[p.code[2]]).join('；'),r.positions.map(p=>p.code.endsWith('c')?'代码':'其他').join('；'),r.summary,r.url,r.repo,r.note])];saveAs('机器人控制文献表.csv','\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,a=>"'"+a).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+function update(items){db=items;changed=true;$('dirty').hidden=false;years();reset()}
+const validLink=u=>{try{return /^https?:\/\//i.test(u)&&['https:','http:'].includes(new URL(u).protocol)}catch{return false}};
+function validate(rows){
+ if(!Array.isArray(rows)||!rows.length)throw Error('请选择包含文献列表的 JSON 文件');
+ const ids=new Set();
+ for(let r of rows){
+ if(!r||!Number.isSafeInteger(r.id)||r.id<1||ids.has(r.id))throw Error('文献编号需要是唯一的正整数');ids.add(r.id);
+ for(let k of ['name','title','authors','year','source','summary','url'])if(typeof r[k]!=='string'||!r[k].trim())throw Error('请检查第 '+r.id+' 条的 '+k+' 字段');
+ if(!validLink(r.url)||(r.repo&&!validLink(r.repo)))throw Error('请检查第 '+r.id+' 条的原文或代码链接');
+ if(!Array.isArray(r.positions)||!r.positions.every(p=>typeof p.code==='string'&&/^[123][1234][ftd]c?$/.test(p.code)&&typeof p.label==='string'&&p.label.trim()))throw Error('第 '+r.id+' 条的分类格式有误');
+ }
+}
+
+function snapshot(){
+ const html=initial.replace(/(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+JSON.stringify(db,null,2).replaceAll('<','\\u003c')+b);
+ saveAs('robot-atlas.html',html,'text/html;charset=utf-8');changed=false;$('dirty').hidden=true;notify('已生成包含 '+db.length+' 条来源的 HTML 文件')
+}
+function manage(){
+ pop('数据管理','<p class="tip">当前共有 '+db.length+' 条来源。修改仅保留在本次打开的页面中。离开前请导出新版 HTML，下次打开导出的文件即可继续维护。</p><div class="spread line"><div><b>完整网站</b><br><small>包含所有数据，下载后可直接打开</small></div><button class="btn primary" id="outHtml">导出 HTML</button></div><div class="spread line"><div><b>数据备份</b><br><small>保留文献编号、所有格子与链接</small></div><button id="outJson" class="btn">导出 JSON</button></div><div class="spread line"><div><b>载入备份</b><br><small>校验后再确认替换本页数据</small></div><button id="inJson" class="btn">导入 JSON</button></div><p class="muted">新增工作请用“新增文献”。点击任意方法后选择“编辑”，可改动文献信息、增减图谱位置或移除条目。</p><button class="plain" id="manualGuide">查看分类说明 '+icon('right')+'</button>');
+ $('outHtml').onclick=snapshot;$('outJson').onclick=()=>saveAs('robot-atlas.json',JSON.stringify(db,null,2),'application/json');$('inJson').onclick=()=>$('upload').click();$('manualGuide').onclick=()=>$('guide').click()
+}
+$('manage').onclick=manage;$('dirty').onclick=manage;
+$('upload').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{let records=JSON.parse((await f.text()).replace(/^\uFEFF/,''));validate(records);pop('确认导入','<p>将用 '+records.length+' 条来源替换当前页面的 '+db.length+' 条记录。未导出的改动会丢失。</p><footer><button id="yes" class="btn primary">确认替换</button><button class="btn" id="cancel">取消</button></footer>');$('yes').onclick=()=>{panel.close();update(records);notify('已载入备份，记得导出新版 HTML')};$('cancel').onclick=manage}catch(err){notify('导入失败，'+err.message)}};
+function edit(r){
+ const current=r||{id:Math.max(0,...db.map(d=>d.id))+1,positions:[],year:String(new Date().getFullYear())};
+ function field(k,label,req=true,ty='text'){return '<label>'+label+'<input type="'+ty+'" name="'+k+'" value="'+esc(current[k]||'')+'" '+(req?'required':'')+'></label>'}
+ pop(r?'编辑文献 ['+r.id+']':'新增文献','<form id="editor"><div class="flex"><div class="grow">'+field('name','图中简称')+'</div><div class="narrow">'+field('year','年份')+'</div></div>'+field('title','文献标题')+field('authors','作者或团队')+field('source','发表来源或 arXiv 编号')+field('url','原文链接',true,'url')+'<label>核心思路<textarea rows="2" name="summary" required>'+esc(current.summary)+'</textarea></label><div class="spread"><b>图谱位置</b><button id="addPos" type="button" class="btn compact">＋ 添加位置</button></div><small class="muted">没有位置的条目只在补充资料中展示。可设置多个位置。</small><div id="positions"></div><details><summary>关键词、代码链接与备注</summary>'+field('alias','检索别名',false)+field('repo','代码仓库',false,'url')+field('note','备注',false)+'</details><div class="muted">保存后请导出新版 HTML 以保留更改。</div><footer><button class="btn primary">保存到本页</button><button type="button" id="cancel" class="btn">取消</button>'+(r?'<button class="plain red" type="button" id="delete">移除文献</button>':'')+'</footer></form>');
+ function add(p){let el=document.createElement('div');el.className='line pos';let c=p?.code||((+$('y').value||1)+''+(+$('x').value||1)+(state.a||'t')+(state.code?'c':''));el.innerHTML='<div class="flex wrapline"><select class="grow" aria-label="表征基底">'+opts(yopts,c[0])+'</select><select class="grow" aria-label="反馈跨度">'+opts(xopts,c[1])+'</select></div><div class="flex"><input class="grow" aria-label="格内别名" placeholder="默认用图中简称" value="'+esc(p&&p.label!==current.name?p.label:'')+'"><select aria-label="适配">'+opts(mode,c[2])+'</select><label><input type="checkbox" '+(c.endsWith('c')?'checked':'')+'>代码</label><button type="button" aria-label="移除位置" class="red">'+icon('close')+'</button></div>';el.querySelectorAll('.grow option:first-child').forEach(o=>o.remove());el.querySelector('button').onclick=()=>el.remove();$('positions').append(el)}
+ current.positions.forEach(add);if(!r)add();$('addPos').onclick=()=>add();$('cancel').onclick=()=>r?detail(r):panel.close();
+ if(r)$('delete').onclick=()=>{if(db.length<=1)return notify('至少保留一条来源');if(confirm('从当前页面移除 '+r.name+'？')){panel.close();update(db.filter(v=>v!==r));notify('已移除，原文件没有改变')}};
+ $('editor').onsubmit=e=>{e.preventDefault();const obj=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));const ps=all('.pos').map(el=>{let [y,x,m]=el.querySelectorAll('select');return {label:el.querySelector('input').value.trim()||obj.name,code:y.value+x.value+m.value+(el.querySelector('[type=checkbox]').checked?'c':'')}});
+ const item={...current,...obj,positions:ps};if(new Set(ps.map(p=>p.code+p.label)).size!==ps.length)return notify('存在重复位置');
+ let next=r?db.map(v=>v===r?item:v):db.concat(item);
+ try{validate(next)}catch(err){notify(err.message);return}
+ panel.close();update(next);if(!ps.length)switchView('table','other');detail(item);notify('已更新本页，记得导出 HTML')};
+}
+$('new').onclick=()=>edit();
+window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
+validate(db);years();draw();
+</script></body></html>
