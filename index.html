@@ -44,19 +44,19 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
 <div class="flex tools">
 <label class="search"><span data-icon="search"></span><input type="search" aria-label="搜索文献" id="q" placeholder="搜索方法、标题、作者或关键词"><kbd>/</kbd></label>
 <select id="year" aria-label="筛选年份"></select>
-<select id="y" aria-label="筛选表征基底"></select>
-<select id="x" aria-label="筛选反馈时间跨度"></select>
+<select id="y" aria-label="筛选控制层级"></select>
+<select id="x" aria-label="筛选决策机制"></select>
 <button class="plain" id="reset" data-icon="refresh">重置</button>
 <div class="switch end"><button id="mapTab" data-icon="grid" class="on">图谱</button><button id="tableTab" data-icon="list">文献表</button></div>
 </div>
-<div class="legend spread"><div class="flex"><b>适配方式</b><button data-filter="f"><i class="dot f"></i>冻结免训练</button><button data-filter="t"><i class="dot t"></i>专用后训练</button><button data-filter="d"><i class="dot d"></i>双态</button><span class="sep"></span><button data-filter="c"><span class="code">&lt;/&gt;</span>代码载体</button></div><div id="result" aria-live="polite"></div></div>
+<div class="legend spread"><div class="flex"><b>训练方式</b><button data-filter="f"><i class="dot f"></i>免专训</button><button data-filter="t"><i class="dot t"></i>机器人专训</button><button data-filter="d" hidden><i class="dot d"></i>双态</button><span class="sep"></span><button data-filter="c"><span class="code">&lt;/&gt;</span>代码载体</button></div><div id="result" aria-live="polite"></div></div>
 <div id="mapArea">
 <div class="board" id="board"></div>
-<div class="cap spread"><div>点选行列或格子标题筛选，点击方法查看详情。跨格工作在文献表中只计一次。</div><button class="spot" id="feature"><b>✦</b> 查看 Ora 的回合内纠偏 <span data-icon="right"></span></button></div>
+<div class="cap spread"><div>点选行列或格子标题筛选，点击方法查看详情。格内按配置计数，文献表按来源去重。¹ HIL-SERL 固定评估为对照推演。</div><button class="spot" id="feature"><b>✦</b> 查看 Ora 的回合内纠偏 <span data-icon="right"></span></button></div>
 </div>
 <section id="library"><div class="spread tablehead">
 <div class="flex"><h2>文献表</h2><span class="count" id="n"></span></div>
-<div class="actions"><select id="scope" class="compact" aria-label="文献范围"><option value="mapped">图谱内工作</option><option value="all">全部来源</option><option value="other">补充资料</option></select><button id="copy" class="btn compact" data-icon="copy">复制引用</button><button id="csv" class="btn compact" data-icon="down">导出 CSV</button></div></div>
+<div class="actions"><select id="scope" class="compact" aria-label="文献范围"><option value="mapped">图谱内工作</option><option value="all">全部来源</option><option value="pending">待核配置</option><option value="other">补充资料</option></select><button id="copy" class="btn compact" data-icon="copy">复制引用</button><button id="csv" class="btn compact" data-icon="down">导出 CSV</button></div></div>
 <div class="tablebox" id="tablebox"><table><thead><tr><th><button data-sort="id">编号</button></th><th style="width:13%">方法 / 项目</th><th><button data-sort="year">年份</button></th><th style="width:32%">文献与作者</th><th style="width:13%">图谱位置</th><th>核心思路</th><th>来源</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </main>
 <dialog class="panel" id="panel"></dialog><div id="toast" class="toast" hidden role="status"></div><input type="file" accept=".json,application/json" id="upload" hidden>
@@ -77,7 +77,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "11t",
         "label": "π0"
       }
-    ]
+    ],
+    "note": "π0 · 原始策略根据当前观测滚动预测动作块，训练所得策略在评估中固定。（模型定义）"
   },
   {
     "id": 2,
@@ -94,7 +95,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "11t",
         "label": "OpenVLA"
       }
-    ]
+    ],
+    "note": "OpenVLA · 逐控制步预测机器人动作。离散词元是表示方式，不据此判为计划。"
   },
   {
     "id": 3,
@@ -111,7 +113,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "11t",
         "label": "RT-2"
       }
-    ]
+    ],
+    "note": "RT-2 · 取视觉语言输入直接生成下一控制步动作的配置，未把语言推理当作任务修订。"
   },
   {
     "id": 4,
@@ -129,7 +132,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "WALL-OSS"
       }
     ],
-    "note": "此处收录 WALL-OSS 的原始工作。Wall-OSS-0.5 另有技术报告 arXiv:2605.30877。"
+    "note": "此处收录 WALL-OSS 的原始工作。Wall-OSS-0.5 另有技术报告 arXiv:2605.30877。 WALL-OSS · 取连续动作输出分支。当前推理链与子指令供动作生成使用，未单独视作持续执行的计划。（WALL-OSS，CoT 与动作生成）"
   },
   {
     "id": 5,
@@ -140,17 +143,14 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "source": "arXiv:2610.02832",
     "url": "https://arxiv.org/abs/2610.02832",
     "alias": "FastOPD",
-    "summary": "将大型 VLA 的动作生成能力蒸馏到轻量模型。主要目标是加速推理。图中在 X1 和 X4 各标注一次，文献表中计为同一项工作。",
+    "summary": "将大型 VLA 的动作生成能力蒸馏到轻量模型。主要目标是加速推理。",
     "positions": [
       {
         "code": "11t",
         "label": "FastOPD"
-      },
-      {
-        "code": "14t",
-        "label": "FastOPD"
       }
-    ]
+    ],
+    "note": "FastOPD · 取蒸馏后的学生策略。训练时采集数据不代表部署阶段会自行更新。"
   },
   {
     "id": 6,
@@ -162,12 +162,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "url": "https://deepmind.google/blog/gemini-robotics-on-device-brings-ai-to-local-robotic-devices/",
     "alias": "Gemini Robotics On-Device",
     "summary": "在机器人本地运行视觉语言动作模型，减少网络依赖。",
-    "positions": [
-      {
-        "code": "11t",
-        "label": "Gemini On-Device"
-      }
-    ]
+    "positions": [],
+    "pending": "Gemini On-Device · 设备端执行不说明指令的时间约定，需查具体运行接口。"
   },
   {
     "id": 7,
@@ -185,7 +181,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "RynnBrain-VLA"
       }
     ],
-    "note": "RynnBrain-VLA 是该报告介绍的任务模型之一。"
+    "note": "RynnBrain-VLA 是该报告介绍的任务模型之一。 RynnBrain-VLA · 按逐步调用的动作块预测头归类。不能把上游时空记忆直接当成任务级纠偏。（RynnBrain-VLA，动作块预测）"
   },
   {
     "id": 8,
@@ -202,7 +198,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "11t",
         "label": "ACT"
       }
-    ]
+    ],
+    "note": "ACT · 动作块和时间集成都服务于逐时刻输出，没有据此推断任务重规划。"
   },
   {
     "id": 9,
@@ -219,7 +216,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "11t",
         "label": "DP"
       }
-    ]
+    ],
+    "note": "DP · 多帧条件与滚动去噪改变下一段控制输出，单凭历史帧不能判为任务修订。"
   },
   {
     "id": 10,
@@ -233,10 +231,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "从多源数据学习高层语义子任务和低层动作，面向开放环境泛化。",
     "positions": [
       {
-        "code": "12t",
-        "label": "π0.5"
+        "code": "33t",
+        "label": "π0.5 · 高层"
+      },
+      {
+        "code": "11t",
+        "label": "π0.5 · 低层"
       }
-    ]
+    ],
+    "note": "π0.5 · 高层 · 取实际根据执行进度重新选择语义子任务的高层。如果只下发一次固定序列，应移至 X2。 π0.5 · 低层 · 低层按给定子任务与当前观测产生时序动作块，未将上层重选归给低层。"
   },
   {
     "id": 11,
@@ -250,10 +253,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "先推理子任务、物体位置和动作意图，再预测机器人控制指令。",
     "positions": [
       {
-        "code": "12t",
+        "code": "11t",
         "label": "ECoT"
       }
-    ]
+    ],
+    "note": "ECoT · 取每轮重算推理与动作的版本。单轮推理链没有独立的跨步执行状态。"
   },
   {
     "id": 12,
@@ -267,10 +271,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用未来视觉目标作为中间推理步骤，引导动作生成。",
     "positions": [
       {
-        "code": "12t",
+        "code": "11t",
         "label": "CoT-VLA"
       }
-    ]
+    ],
+    "note": "CoT-VLA · 未来图像作为动作块预测的内部引导。若外部控制器固定追踪该目标直到完成，应改判 X2。"
   },
   {
     "id": 13,
@@ -284,10 +289,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "利用深度、空间轨迹和动作表示，把视觉推理与控制相连。",
     "positions": [
       {
-        "code": "12t",
+        "code": "11t",
         "label": "MolmoAct"
       }
-    ]
+    ],
+    "note": "MolmoAct · 取当前观测重新生成中间推理和动作块的模式。持续追踪外部指定路径的配置应另列。"
   },
   {
     "id": 14,
@@ -299,12 +305,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "url": "https://arxiv.org/abs/2307.04721",
     "alias": "GPM / General Pattern Machines",
     "summary": "用序列补全处理机器人轨迹等模式，探索预训练语言模型的上下文泛化。",
-    "positions": [
-      {
-        "code": "12f",
-        "label": "GPM"
-      }
-    ]
+    "positions": [],
+    "pending": "GPM · 一次补全轨迹。需确认输出有无执行时钟，以及是否真的送入机器人。"
   },
   {
     "id": 15,
@@ -318,10 +320,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把场景与目标描述成文本，让语言模型直接生成数值轨迹。",
     "positions": [
       {
-        "code": "12fc",
+        "code": "22fc",
         "label": "LLM Zero-Shot Traj."
       }
-    ]
+    ],
+    "note": "LLM Zero-Shot Traj. · 先生成位置和夹爪序列，执行器依次到达。运动时序由位置控制器处理。"
   },
   {
     "id": 16,
@@ -338,7 +341,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "13f",
         "label": "RoboICL"
       }
-    ]
+    ],
+    "note": "RoboICL · 抓取硬币时从图像发现未夹稳，改变重叠量和抓取高度后重试。控制参考量逐步按 25 Hz 执行。（RoboDojo · 硬币操作案例）"
   },
   {
     "id": 17,
@@ -367,7 +371,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "14t",
         "label": "SOP"
       }
-    ]
+    ],
+    "note": "SOP · 真机轨迹和干预数据用于持续更新并下发新策略，执行端跟踪关节参考量。"
   },
   {
     "id": 19,
@@ -381,10 +386,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用动作块级奖励做持续强化微调，缓解学习新任务时的遗忘，无需在线环境反馈。",
     "positions": [
       {
-        "code": "14t",
+        "code": "11t",
         "label": "LifeLong-RFT"
       }
-    ]
+    ],
+    "note": "LifeLong-RFT · 取离线持续微调后的固定策略。未把按离线数据顺序训练视作运行经验回流。"
   },
   {
     "id": 20,
@@ -401,7 +407,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "14t",
         "label": "π*0.6 / RECAP"
       }
-    ]
+    ],
+    "note": "π*0.6 / RECAP · 按采集、重训、再部署的完整循环标注。仅在固定检查点执行时不具有该更新机制。"
   },
   {
     "id": 21,
@@ -418,7 +425,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "21t",
         "label": "PerAct"
       }
-    ]
+    ],
+    "note": "PerAct · 从当前体素观测预测下一关键位姿，路径由下层完成。只标注单次关键帧预测器。"
   },
   {
     "id": 22,
@@ -435,7 +443,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "21t",
         "label": "RVT-2"
       }
-    ]
+    ],
+    "note": "RVT-2 · 多视图用于定位下一目标位姿。迭代细化同一帧预测不构成执行后的重规划。"
   },
   {
     "id": 23,
@@ -449,10 +458,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "在 VLA 中引入三维空间表示和自适应动作空间，改善空间操作。",
     "positions": [
       {
-        "code": "21t",
+        "code": "11t",
         "label": "SpatialVLA"
       }
-    ]
+    ],
+    "note": "SpatialVLA · 取逐控制周期下发动作增量的配置。三维空间编码不自动意味着由下层规划路径。"
   },
   {
     "id": 24,
@@ -466,10 +476,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "综合指令相关性与技能可执行性，从已有技能中选择下一步。",
     "positions": [
       {
-        "code": "22f",
+        "code": "33t",
         "label": "SayCan"
       }
-    ]
+    ],
+    "note": "SayCan · 每轮按已选技能和状态可执行性重选技能。价值评分器经机器人训练并计入联合选择器，不代表语言模型获得了成败文本。（算法 1，第 5–12 行）"
   },
   {
     "id": 25,
@@ -483,10 +494,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "将可用动作、场景对象与示例组织成程序提示，生成可执行计划。",
     "positions": [
       {
-        "code": "22fc",
+        "code": "32fc",
         "label": "ProgPrompt"
       }
-    ]
+    ],
+    "note": "ProgPrompt · 选取一次性生成语义操作计划的模式。程序内的状态检查不回到生成器。"
   },
   {
     "id": 26,
@@ -503,7 +515,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "22fc",
         "label": "PRoC3S"
       }
-    ]
+    ],
+    "note": "PRoC3S · 取初次生成带连续参数和空间约束的方案。若失败触发模型重拟方案，应另记 X3。"
   },
   {
     "id": 27,
@@ -520,7 +533,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "22fc",
         "label": "VLS"
       }
-    ]
+    ],
+    "note": "VLS · 取初始空间约束生成器。下层依据执行情况调节梯度强度，不等于上层改写约束。"
   },
   {
     "id": 28,
@@ -537,7 +551,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "22f",
         "label": "COMPASS"
       }
-    ]
+    ],
+    "note": "COMPASS · 先给出势场约束，执行时下层持续调整动作，模型不重新制定任务方案。"
   },
   {
     "id": 29,
@@ -551,10 +566,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "上层模型解释开放式指令并生成子任务，底层策略负责执行。",
     "positions": [
       {
-        "code": "22t",
+        "code": "33t",
         "label": "Hi Robot"
       }
-    ]
+    ],
+    "note": "Hi Robot · 上层依据进展或新指令切换语义子任务，下层负责具体动作。"
   },
   {
     "id": 30,
@@ -568,11 +584,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "系统比较层级式 VLA 中高层策略组织与低层技能接口的设计。",
     "positions": [
       {
-        "code": "22t",
-        "label": "Hi-VLA"
+        "code": "33f",
+        "label": "Hi-VLA · 当前"
+      },
+      {
+        "code": "33f",
+        "label": "Hi-VLA · 历史"
       }
     ],
-    "note": "此处的 Hi-VLA 指对层级式 VLA 智能体的系统研究（arXiv:2606.10267）。"
+    "note": "此处的 Hi-VLA 指对层级式 VLA 智能体的系统研究（arXiv:2606.10267）。 Hi-VLA · 当前 · 按当前画面判断技能结束并选择下一项，单轮上下文也可以承担当轮技能重选。仅看通用上层。 Hi-VLA · 历史 · 较长历史用于同一类技能进度判断。历史长短不会单独改变方案 C 的位置。（表 6 的上下文对照）"
   },
   {
     "id": 31,
@@ -586,10 +606,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "由多模态模型审查动作策略的提案，按场景保留、修改或替换动作。",
     "positions": [
       {
-        "code": "23f",
-        "label": "PRIORA"
+        "code": "33t",
+        "label": "PRIORA · 子任务"
+      },
+      {
+        "code": "23t",
+        "label": "PRIORA · 目标"
       }
-    ]
+    ],
+    "note": "PRIORA · 子任务 · 根据执行进度改选子任务，取包含已训练提案策略的联合决策配置。 PRIORA · 目标 · WRITE 分支可改写末端目标与中间路点，由下层计算运动时间。"
   },
   {
     "id": 32,
@@ -603,14 +628,12 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "比较大模型直接控制机器人和调用低层策略的混合方式。",
     "positions": [
       {
-        "code": "23f",
-        "label": "Astranomy Hybrid"
-      },
-      {
         "code": "33fc",
-        "label": "Astranomy Direct"
+        "label": "Astranomy · 混合"
       }
-    ]
+    ],
+    "note": "Astranomy · 混合 · 取按反馈审查并委托已有技能的通用上层模式。仅筛选控制候选的版本需分开看。",
+    "pending": "Astranomy · 直接 · Direct 有多种动作表示。需选定具体基准的输出与执行时序，不能仅凭动作块字样确定层级。"
   },
   {
     "id": 33,
@@ -624,10 +647,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "将 VLA 封装成可交互的工具，由上层智能体在执行中调用和调整。",
     "positions": [
       {
-        "code": "23f",
+        "code": "33f",
         "label": "InteractVLA"
       }
-    ]
+    ],
+    "note": "InteractVLA · 根据执行历史和空间偏差修订技能调用，低层 VLA 不计入上层训练属性。"
   },
   {
     "id": 34,
@@ -641,10 +665,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "编码智能体组合感知、规划和控制模块完成操作，也能调用已有神经策略。",
     "positions": [
       {
-        "code": "23fc",
+        "code": "33fc",
         "label": "MAESTRO"
       }
-    ]
+    ],
+    "note": "MAESTRO · 取检查结果并在失败后重新调度已有技能的上层。直接写几何程序的配置另计。（项目页 · Tools and harness）"
   },
   {
     "id": 35,
@@ -658,10 +683,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把执行结果、场景变化和人类反馈写回上下文，持续修订计划。",
     "positions": [
       {
-        "code": "23f",
+        "code": "33f",
         "label": "Inner Monologue"
       }
-    ]
+    ],
+    "note": "Inner Monologue · 把环境变化、任务结果写回规划上下文，调整后续语义操作。"
   },
   {
     "id": 36,
@@ -675,10 +701,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "本地智能体逐步提出子目标、调用工具和 VLA，并利用执行经验改进策略。",
     "positions": [
       {
-        "code": "23f",
+        "code": "33t",
         "label": "PAT"
       }
-    ]
+    ],
+    "note": "PAT · 取专训的本地编排器，跟踪子目标并决定是否重试。只标注固定评测阶段。"
   },
   {
     "id": 37,
@@ -692,10 +719,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "结合具身推理和动作生成，支持多步操作与跨机器人迁移。",
     "positions": [
       {
-        "code": "23t",
+        "code": "33t",
         "label": "Gemini Robotics 1.5"
       }
-    ]
+    ],
+    "note": "Gemini Robotics 1.5 · 取监测任务完成并建议恢复行为的高层编排配置，和独立的动作策略区分。"
   },
   {
     "id": 38,
@@ -707,12 +735,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "url": "https://deepmind.google/models/model-cards/gemini-robotics-er-2/",
     "alias": "Gemini Robotics ER 2",
     "summary": "通过具身推理和工具调用规划、检查多步操作，承担高层控制。",
-    "positions": [
-      {
-        "code": "23t",
-        "label": "Gemini Robotics ER 2"
-      }
-    ]
+    "positions": [],
+    "pending": "Gemini Robotics ER 2 · 具身推理模型可承担语义任务规划。仍需确认具体实例中反馈有没有触发计划修改。"
   },
   {
     "id": 39,
@@ -726,10 +750,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "训练机器人利用语言纠偏指令，从执行偏差中恢复。",
     "positions": [
       {
-        "code": "23t",
+        "code": "33t",
         "label": "RACER"
       }
-    ]
+    ],
+    "note": "RACER · 取识别偏差、生成新纠偏指令的模块，具体运动由下层实现。"
   },
   {
     "id": 40,
@@ -743,10 +768,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "在单个模型中结合多模态推理与连续轨迹生成。",
     "positions": [
       {
-        "code": "23t",
+        "code": "13t",
         "label": "Unified-RUA"
       }
-    ]
+    ],
+    "note": "Unified-RUA · 取视觉冲突或子任务边界触发在线修正、再生成定时动作块的模式。纯伺服分支需单列。（轨迹生成与上下文机制）"
   },
   {
     "id": 41,
@@ -760,10 +786,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "让 VLA 按需调用视觉与可供性工具，再由自身生成动作。",
     "positions": [
       {
-        "code": "23t",
+        "code": "11t",
         "label": "ART"
       }
-    ]
+    ],
+    "note": "ART · 取工具增强的逐步动作块预测器。调用视觉工具或保留前次函数状态本身不足以证明任务重规划。"
   },
   {
     "id": 42,
@@ -777,11 +804,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "智能体通过上下文学习和共享技能库复用操作经验。",
     "positions": [
       {
-        "code": "24f",
+        "code": "34f",
         "label": "Waddle Labs"
       }
     ],
-    "note": "项目来源。公开介绍可用于引用 Waddle，未定位到单独题为 Rollout Context 的论文。"
+    "note": "项目来源。公开介绍可用于引用 Waddle，未定位到单独题为 Rollout Context 的论文。 Waddle Labs · 在后续任务复用共享技能库，取选择与组合技能的通用上层。底层训练属性不回填。（项目页 · Long-horizon planning）"
   },
   {
     "id": 43,
@@ -793,12 +820,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "url": "https://arxiv.org/abs/2611.31098",
     "alias": "Real2Worlds2Real",
     "summary": "从真实观测构建数字孪生与多样化仿真场景，生成数据、学习策略并迁回真机。",
-    "positions": [
-      {
-        "code": "24fc",
-        "label": "Real2Worlds2Real"
-      }
-    ]
+    "positions": [],
+    "pending": "Real2Worlds2Real · 跨场景保存的是建模与策略开发经验。开发智能体和最后的执行策略属于不同模块，不能合并赋一个控制层级。"
   },
   {
     "id": 44,
@@ -812,10 +835,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "智能体在开发阶段迭代仿真环境、生成数据并训练策略，真机部署时由高频策略执行。",
     "positions": [
       {
-        "code": "24dc",
+        "code": "11tc",
         "label": "Cléo"
       }
-    ]
+    ],
+    "note": "Cléo · 取真机部署时的固定学生策略。开发阶段反复修改仿真不计入当前执行器。"
   },
   {
     "id": 45,
@@ -829,10 +853,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "在图像上标记关键区域和候选点，让多模态模型指定操作目标。",
     "positions": [
       {
-        "code": "32f",
+        "code": "22f",
         "label": "MOKA"
       }
-    ]
+    ],
+    "note": "MOKA · 初始关键点与航点规定操作目标，具体运动由下层规划。"
   },
   {
     "id": 46,
@@ -846,10 +871,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "让语言模型生成可调用感知和控制接口的机器人程序。",
     "positions": [
       {
-        "code": "32fc",
+        "code": "22fc",
         "label": "CaP"
       }
-    ]
+    ],
+    "note": "CaP · 一次生成计算空间目标的程序。限定生成器没有在真实执行后重写程序的配置。"
   },
   {
     "id": 47,
@@ -863,10 +889,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "生成三维价值地图，把自然语言中的空间关系变成运动规划目标。",
     "positions": [
       {
-        "code": "32fc",
+        "code": "22fc",
         "label": "VoxPoser"
       }
-    ]
+    ],
+    "note": "VoxPoser · 一次提供价值地图的生成逻辑，下层反复求解不改变初始方案。"
   },
   {
     "id": 48,
@@ -880,10 +907,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用物体关键点之间的时空约束表示任务，再优化机器人轨迹。",
     "positions": [
       {
-        "code": "32fc",
+        "code": "22fc",
         "label": "ReKep"
       }
-    ]
+    ],
+    "note": "ReKep · 取执行前交付的关键点关系约束。实时重优化由下层求解器完成。（仅取初始约束生成）"
   },
   {
     "id": 49,
@@ -897,10 +925,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用语言描述物体朝向，把空间推理转成操作所需的位姿目标。",
     "positions": [
       {
-        "code": "32f",
+        "code": "22f",
         "label": "SoFar"
       }
-    ]
+    ],
+    "note": "SoFar · 由初始场景推理物体目标朝向，执行层规划到达过程。"
   },
   {
     "id": 50,
@@ -914,10 +943,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "借助视觉语言模型自动生成真实场景中的操作目标与执行过程。",
     "positions": [
       {
-        "code": "32f",
+        "code": "33f",
         "label": "Manipulate-Anything"
       }
-    ]
+    ],
+    "note": "Manipulate-Anything · 验证子目标成败后，可根据当前状态重拟后续任务。"
   },
   {
     "id": 51,
@@ -931,10 +961,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把任务和示范整理为上下文，生成末端位姿或有序位姿序列。",
     "positions": [
       {
-        "code": "32f",
+        "code": "23f",
         "label": "GPT-Policy"
       }
-    ]
+    ],
+    "note": "GPT-Policy · 读取执行结果后重拟运动，控制端负责位姿插值和路径时间分配。"
   },
   {
     "id": 52,
@@ -948,10 +979,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "将物体部件的空间关系表示为操作约束，由低层规划器求解。",
     "positions": [
       {
-        "code": "32f",
+        "code": "22f",
         "label": "CoPa"
       }
-    ]
+    ],
+    "note": "CoPa · 将初始部件关系转为几何约束，交由运动规划器求解。"
   },
   {
     "id": 53,
@@ -965,10 +997,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把几何约束作为高层任务理解与底层操作之间的通用接口。",
     "positions": [
       {
-        "code": "32f",
+        "code": "22f",
         "label": "GeoManip"
       }
-    ]
+    ],
+    "note": "GeoManip · 取高层一次性提交空间关系的配置，实际运动由下层求解。"
   },
   {
     "id": 54,
@@ -982,10 +1015,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用物体中心的交互原语表达空间约束，组织多步操作。",
     "positions": [
       {
-        "code": "32f",
+        "code": "22f",
         "label": "OmniManip"
       }
-    ]
+    ],
+    "note": "OmniManip · 取执行前筛选后交付的几何方案。预演中的反复检查与真实执行后的纠偏分开。"
   },
   {
     "id": 55,
@@ -999,10 +1033,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "将自然语言任务转成奖励函数，用于优化机器人行为。",
     "positions": [
       {
-        "code": "32fc",
+        "code": "22fc",
         "label": "L2R"
       }
-    ]
+    ],
+    "note": "L2R · 先生成运动奖励函数，由优化器实现目标。只取初次生成。"
   },
   {
     "id": 56,
@@ -1016,10 +1051,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "生成带时间信息的末端航点和夹爪指令，由控制接口插值执行。",
     "positions": [
       {
-        "code": "32tc",
+        "code": "13fc",
         "label": "AMP1"
       }
-    ]
+    ],
+    "note": "AMP1 · 取指定时刻航点的接口，异常恢复后可以重拟计划。不等同于仅给无时标目标。（默认定时航点接口及异常恢复）"
   },
   {
     "id": 57,
@@ -1033,10 +1069,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "系统研究通用大模型通过工具调用闭环控制机器人的能力和限制。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "23fc",
         "label": "JustRUA"
       }
-    ]
+    ],
+    "note": "JustRUA · 取保留回合反馈、可调整后续尝试的配置。运动目标由下层规划至到位。"
   },
   {
     "id": 58,
@@ -1050,10 +1087,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "为编码智能体提供统一的观察和控制环境，在仿真与真机间执行任务。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "23fc",
         "label": "HexaShell"
       }
-    ]
+    ],
+    "note": "HexaShell · 取在同一任务中根据现场修改基础运动命令的配置，路径由下层定速。跨任务改工具需另列。"
   },
   {
     "id": 59,
@@ -1067,10 +1105,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "让编码智能体通过机器人接口读取反馈、调试并执行操作。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "23fc",
         "label": "OpenRUA"
       }
-    ]
+    ],
+    "note": "OpenRUA · 取代理根据软件栈执行反馈调试并改写末端目标的模式。"
   },
   {
     "id": 60,
@@ -1082,12 +1121,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "url": "https://github.com/ffanyt/Mibot-RUA-Preview",
     "alias": "Mibot-RUA",
     "summary": "通过代码控制、执行反馈与重复练习，持续修正机器人程序。",
-    "positions": [
-      {
-        "code": "33fc",
-        "label": "Mibot-RUA"
-      }
-    ]
+    "positions": [],
+    "pending": "Mibot-RUA · 实践中保留并修订程序。跨回合复用版本需核查 SDK 实际控制命令。仅持久会话不能单独作为 X4 证据。"
   },
   {
     "id": 61,
@@ -1101,10 +1136,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "在视觉界面中操纵虚拟夹爪设定目标，再调用控制器抵达航点。",
     "positions": [
       {
-        "code": "33f",
+        "code": "23f",
         "label": "VIA"
       }
-    ]
+    ],
+    "note": "VIA · 取代理检查现场并改动虚拟夹爪目标的模式，控制器负责抵达航点。"
   },
   {
     "id": 62,
@@ -1118,10 +1154,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "根据接触操作反馈调整代价函数，由模型预测控制器求解动作。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "24fc",
         "label": "CoRAL"
       }
-    ]
+    ],
+    "note": "CoRAL · 取成功接触参数与控制策略被后续任务检索的模式，代价函数由下层优化器求解。"
   },
   {
     "id": 63,
@@ -1135,15 +1172,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "CaP-X 提供基准与接口，CaP-RL 使用可验证奖励训练编码智能体。",
     "positions": [
       {
-        "code": "33fc",
-        "label": "CaP-X"
+        "code": "22fc",
+        "label": "CaP-X / CaP-RL · 基线"
       },
       {
-        "code": "33tc",
-        "label": "CaP-RL"
+        "code": "23tc",
+        "label": "CaP-X / CaP-RL · RL"
       }
     ],
-    "note": "该论文同时介绍 CaP-X、CaP-RL 和 CaP-Bench。"
+    "note": "该论文同时介绍 CaP-X、CaP-RL 和 CaP-Bench。 CaP-X / CaP-RL · 基线 · 取通用模型一次生成空间操作程序的低层原语配置，基准本身不是控制策略。 CaP-X / CaP-RL · RL · 取经过专训、利用执行反馈修改空间操作程序的配置。"
   },
   {
     "id": 64,
@@ -1157,10 +1194,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把几何计算交给工具，结合监督微调和强化学习缩短每轮推理。",
     "positions": [
       {
-        "code": "33tc",
+        "code": "23tc",
         "label": "Fast-RUA"
       }
-    ]
+    ],
+    "note": "Fast-RUA · 取会话内根据执行反馈修订后续运动方案的配置。Python 负责计算与调用，目标交下层执行。（图 2、§3.1）"
   },
   {
     "id": 65,
@@ -1174,10 +1212,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用精简的末端控制接口和本地、云端协同降低响应延迟。",
     "positions": [
       {
-        "code": "33t",
+        "code": "23t",
         "label": "Lento 1.0"
       }
-    ]
+    ],
+    "note": "Lento 1.0 · 取根据中途观察和干扰重新安排运动目标的模式，定时书写轨迹不计入本配置。"
   },
   {
     "id": 66,
@@ -1191,10 +1230,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "通过仿真强化学习训练推理模型直接使用机器人控制接口。",
     "positions": [
       {
-        "code": "33t",
+        "code": "23t",
         "label": "PEAR"
       }
-    ]
+    ],
+    "note": "PEAR · 上轮无效动作和环境反馈可以触发重试，末端位姿目标由下层求解执行。（多轮控制接口）"
   },
   {
     "id": 67,
@@ -1208,11 +1248,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把动作生成与快速停止判断解耦，通过可抢占队列减少慢模型调用。",
     "positions": [
       {
-        "code": "33dc",
+        "code": "23tc",
         "label": "FlashRUA"
       }
     ],
-    "note": "此处将 Quick Spotter 归入 FlashRUA 的视觉 Spotter 模块。"
+    "note": "此处将 Quick Spotter 归入 FlashRUA 的视觉 Spotter 模块。 FlashRUA · 取停止器可抢占当前队列并唤起新规划的配置。控制器决定单个运动基元持续时间。"
   },
   {
     "id": 68,
@@ -1226,10 +1266,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "精简编码智能体的上下文与工具接口，用较少词元完成机器人控制。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "23fc",
         "label": "PyRUA-Lean"
       }
-    ]
+    ],
+    "note": "PyRUA-Lean · 回读执行结果并改变或重试几何命令。限定回合内模式，不含跨回合经验复用。"
   },
   {
     "id": 69,
@@ -1243,10 +1284,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "训练低延迟编码模型，生成并执行面向开放场景的机器人操作程序。",
     "positions": [
       {
-        "code": "33tc",
+        "code": "23tc",
         "label": "PyRUA-Coder"
       }
-    ]
+    ],
+    "note": "PyRUA-Coder · 取根据感知失败修改后续运动调用的配置，位姿移动由下层完成。"
   },
   {
     "id": 70,
@@ -1260,10 +1302,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "根据执行日志诊断并修复控制程序，把验证有效的修改写入可复用技能库。",
     "positions": [
       {
-        "code": "34fc",
+        "code": "24fc",
         "label": "ASPIRE"
       }
-    ]
+    ],
+    "note": "ASPIRE · 执行日志用于修补并保存几何技能程序，后续任务可检索复用。"
   },
   {
     "id": 71,
@@ -1280,7 +1323,8 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "code": "34fc",
         "label": "Playful / RATs"
       }
-    ]
+    ],
+    "note": "Playful / RATs · 取后续任务选择已验证代码技能的通用编排器。技能内部运动实现不纳入这一层。（项目页 · Playful Agentic Robot Learning）"
   },
   {
     "id": 72,
@@ -1294,10 +1338,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "自动复位真机场景、执行与验证策略，由编码智能体分析日志并改进训练过程。",
     "positions": [
       {
-        "code": "34fc",
+        "code": "14tc",
         "label": "ENPIRE"
       }
-    ]
+    ],
+    "note": "ENPIRE · 取持续收集数据、更新动作策略后再运行的训练循环。若只看外层改进程序则需另标。"
   },
   {
     "id": 73,
@@ -1311,10 +1356,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "通过真机探索迭代程序，将经验保存为持久记忆与可独立执行的技能。",
     "positions": [
       {
-        "code": "34fc",
+        "code": "24fc",
         "label": "PyRUA-REAL"
       }
-    ]
+    ],
+    "note": "PyRUA-REAL · 在新尝试中调用已积累的空间运动程序与经验。按生成运动目标的配置归类。"
   },
   {
     "id": 74,
@@ -1614,11 +1660,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "positions": [
       {
         "code": "14t",
-        "label": "HIL-SERL"
+        "label": "HIL-SERL · 在线"
+      },
+      {
+        "code": "11t",
+        "label": "HIL-SERL · 固定¹"
       }
     ],
     "repo": "https://github.com/rail-berkeley/hil-serl",
-    "note": "按论文第 3.2 节的真机在线训练流程归类。跨回合复用经验并更新策略权重是归入 X4 的依据，单次人工接管只影响当下的执行。视觉策略直接输出控制动作，归入 Y1。"
+    "note": "按论文第 3.2 节的真机在线训练流程归类。跨回合复用经验并更新策略权重是归入 X4 的依据，单次人工接管只影响当下的执行。视觉策略直接输出控制动作，归入 Y1。 HIL-SERL · 在线 · 双回放池数据用于训练并回传参数，机器人以 10 Hz 接收策略参考量。不是因人工接管单独归入 X4。（§3.2、附录 D.2） HIL-SERL · 固定¹ · 关闭学习器、固定权重的对照推演，仍以同样的时钟输出控制量。非单独报告的实验。（用于隔离训练与执行差异的假设配置）"
   },
   {
     "id": 98,
@@ -1636,7 +1686,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "ReSET + Fast-RUA"
       }
     ],
-    "note": "论文表 3 的 LIBERO-10 实验中，MiniMax-M4 配置的 50 对报警样本成功率从 20% 升至 46%，其中挽救 19 次、损失 6 次。分母限于报警样本，微波炉门任务出现负收益。"
+    "note": "论文表 3 的 LIBERO-10 实验中，MiniMax-M4 配置的 50 对报警样本成功率从 20% 升至 46%，其中挽救 19 次、损失 6 次。分母限于报警样本，微波炉门任务出现负收益。 ReSET + Fast-RUA · 取报警后由受训 Fast-RUA 接管的运动分支。恢复动作通过 Python 调用几何基元。"
   },
   {
     "id": 99,
@@ -1650,11 +1700,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "把任务拆成效果可检查的短动作，在解析基元和冻结的 VLA 间分配执行，失败才调用语言模型恢复。",
     "positions": [
       {
-        "code": "23f",
+        "code": "33f",
         "label": "AtomHarness"
       }
     ],
-    "note": "论文在 LIBERO-PRO 和 RoboTwin 2.0 上相对冻结 π0.5 分别提高 48.0 和 15.8 个百分点。按无需微调的混合执行系统归类。"
+    "note": "论文在 LIBERO-PRO 和 RoboTwin 2.0 上相对冻结 π0.5 分别提高 48.0 和 15.8 个百分点。按无需微调的混合执行系统归类。 AtomHarness · 失败后重新选择动作基元，按上层通用规划器标注，不把冻结 VLA 自身的训练归给上层。"
   },
   {
     "id": 100,
@@ -1672,7 +1722,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "Emerge-ICL"
       }
     ],
-    "note": "摘要称 RUA-ICL。两个模型均冻结，适应依赖上下文。十项 RoboDojo 任务的平均进度为 69.90，对照为 62.60。"
+    "note": "摘要称 RUA-ICL。两个模型均冻结，适应依赖上下文。十项 RoboDojo 任务的平均进度为 69.90，对照为 62.60。 Emerge-ICL · 检查既有动作提案与执行结果，发现不合适时改发局部几何目标。按上层纠偏分支归类。"
   },
   {
     "id": 101,
@@ -1686,11 +1736,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "4B 模型在多轮观察中直接输出末端平移、欧拉角增量和夹爪命令，无需外部感知工具。",
     "positions": [
       {
-        "code": "33t",
+        "code": "23t",
         "label": "TurboRUA"
       }
     ],
-    "note": "按附录中的显式几何动作接口归入 Y3，不标代码。LIBERO 平均成功率 74.7%，与已有 PEAR 对照时应同时核对训练和延迟条件。",
+    "note": "按附录中的显式几何动作接口归入 Y2，不标代码。LIBERO 平均成功率 74.7%，与已有 PEAR 对照时应同时核对训练和延迟条件。 TurboRUA · 可依据前次执行结果纠偏。末端增量由下层用可变数量的控制步完成。（动作定义与附录 B）",
     "repo": "https://github.com/Littleor/TurboRUA"
   },
   {
@@ -1705,11 +1755,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "编译后的控制程序由代码监控器看护，遇到异常时请求语言模型恢复，再接续执行。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "23fc",
         "label": "ReCaP Hybrid"
       }
     ],
-    "note": "与 π*0.6 的 RECAP 同名近似但机制不同。按单次运行中的恢复归类，比较成本时应计入前期程序生成开销。"
+    "note": "与 π*0.6 的 RECAP 同名近似但机制不同。按单次运行中的恢复归类，比较成本时应计入前期程序生成开销。 ReCaP Hybrid · 异常时调用恢复代理调整几何操作并接续执行。取恢复分支，不按程序语法分类。"
   },
   {
     "id": 103,
@@ -1723,11 +1773,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "从跨回合的执行记录中提取成功步骤，将前后图像和实际动作拼成可替换的示范，供后续尝试使用。",
     "positions": [
       {
-        "code": "24f",
+        "code": "14f",
         "label": "Self-Shot"
       }
     ],
-    "note": "冻结模型，复用显式示范。GPT-6.2 Astra 中等推理配置在 RoboDojo 全部 42 项上的平均进度分从 40.9 升到 53.8。该指标不是成功率。"
+    "note": "冻结模型，复用显式示范。GPT-6.2 Astra 中等推理配置在 RoboDojo 全部 42 项上的平均进度分从 40.9 升到 53.8。该指标不是成功率。 Self-Shot · 用本轮经历构造示范供后续回合调用，模型权重不变。复用 RoboICL 的逐步动作接口。（依据与 RoboICL 共用动作接口的说明）"
   },
   {
     "id": 104,
@@ -1741,11 +1791,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "机器人在困难片段请求人手把手示教，将实测运动关系转成可复用技能代码，验证后保存。",
     "positions": [
       {
-        "code": "34fc",
+        "code": "24fc",
         "label": "RTGR"
       }
     ],
-    "note": "真机验证涉及新摆放位置和新物体。复用的是代码，区别于 HIL-SERL 借人工纠偏更新模型参数。"
+    "note": "真机验证涉及新摆放位置和新物体。复用的是代码，区别于 HIL-SERL 借人工纠偏更新模型参数。 RTGR · 取将在失败片段中获得的运动关系保存成几何技能代码并再次调用的配置。"
   },
   {
     "id": 105,
@@ -1759,11 +1809,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "推理过程中预取只读工具结果，机器人运动期间预备下一阶段调用，获得新观测后再完成。",
     "positions": [
       {
-        "code": "33f",
+        "code": "23f",
         "label": "SpecRUA"
       }
     ],
-    "note": "按固定目标模型和草稿模型协同调用工具的配置归类。论文中最多 19% 的端到端延迟降幅来自仿真中的时间估算。"
+    "note": "按固定目标模型和草稿模型协同调用工具的配置归类。论文中最多 19% 的端到端延迟降幅来自仿真中的时间估算。 SpecRUA · 取按执行结果重选几何工具的宿主策略。推测执行只负责加速，不能单独决定 X 轴。"
   },
   {
     "id": 106,
@@ -1777,11 +1827,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "用贝叶斯方法处理深度漂移、跟踪失败并触发腕部视角复核。",
     "positions": [
       {
-        "code": "33dc",
-        "label": "Bayesian-RUA"
+        "code": "23fc",
+        "label": "Bayesian-RUA · 外挂"
+      },
+      {
+        "code": "23tc",
+        "label": "Bayesian-RUA · 蒸馏"
       }
     ],
-    "note": "第一阶段用无需训练的控制层做深度校准和失败跟踪，第二阶段可选用 B-AWR 蒸馏。双态标记涵盖这两种配置。",
+    "note": "第一阶段用无需训练的控制层做深度校准和失败跟踪，第二阶段可选用 B-AWR 蒸馏。两种配置分别标注。 Bayesian-RUA · 外挂 · 取贝叶斯校准层与免专训 PyRUA-Lean 结合的版本。故障证据触发主动复核。 Bayesian-RUA · 蒸馏 · 后训练的动作决策器根据失败状态改变下一步动作。与免训练外挂分开。",
     "repo": "https://github.com/DataArcTech/Bayesian-RUA"
   },
   {
@@ -1796,15 +1850,15 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "主智能体调用分技能训练的 VLA 专家，回收技能片段用于针对性改进。",
     "positions": [
       {
-        "code": "23t",
+        "code": "33t",
         "label": "Emerge-Harness · 调度"
       },
       {
-        "code": "24t",
+        "code": "34t",
         "label": "Emerge-Harness · 更新"
       }
     ],
-    "note": "论文中系统也称 Skill4Harness。X3 表示回合内选择、验证和切换技能，X4 表示收集执行片段后分轮更新对应的 LoRA 专家。共享主干保持冻结。"
+    "note": "论文中系统也称 Skill4Harness。X3 表示回合内选择、验证和切换技能，X4 表示收集执行片段后分轮更新对应的 LoRA 专家。共享主干保持冻结。 Emerge-Harness · 调度 · 取跟踪任务进度并调用受训技能专家的联合执行配置。技能参数在本阶段固定。 Emerge-Harness · 更新 · 回收执行片段，分轮更新专家参数并再次部署。标注范围含专家，动作职责取联合系统的技能调度接口。"
   },
   {
     "id": 108,
@@ -1822,7 +1876,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "FMSA"
       }
     ],
-    "note": "按 ASPIRE 闭环仿真归类。27B 监控器触发暂停，代码智能体决定恢复或改写程序。9B 的离线干预召回率不代表闭环任务成功率。"
+    "note": "按 ASPIRE 闭环仿真归类。27B 监控器触发暂停，代码智能体决定恢复或改写程序。9B 的离线干预召回率不代表闭环任务成功率。 FMSA · 取监控器触发暂停后修改几何控制程序的 ASPIRE 联合配置，监控器本身只输出干预信号。"
   },
   {
     "id": 109,
@@ -1840,7 +1894,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "Glancer"
       }
     ],
-    "note": "取论文第 4.5.1 节与 CaP-X 联动的配置。模型报警后，智能体核查视频和 Python 程序，选择继续或改写。每次检查的耗时不等于整个控制周期。",
+    "note": "取论文第 4.5.1 节与 CaP-X 联动的配置。模型报警后，智能体核查视频和 Python 程序，选择继续或改写。每次检查的耗时不等于整个控制周期。 Glancer · 取 Glancer 与 CaP-X 联动后可恢复或重写运动方案的组合系统，非单独视觉判别器。",
     "repo": "https://github.com/Jackie-Li-0228/Glancer"
   },
   {
@@ -1855,11 +1909,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "由腕部 RGB 相机运动在线建立度量点云，规划器和控制器共用该空间状态。",
     "positions": [
       {
-        "code": "33fc",
+        "code": "23fc",
         "label": "Uni-MapX"
       }
     ],
-    "note": "规划器通过 Python 查询点云并调用控制器。Uni-MapX 与摘要中的 Uni-StereoX 对应同一条 arXiv 记录。"
+    "note": "规划器通过 Python 查询点云并调用控制器。Uni-MapX 与摘要中的 Uni-StereoX 对应同一条 arXiv 记录。 Uni-MapX · 取根据更新后的几何观测重选空间目标的模式。若仅更新点云而不改方案则应重判。"
   },
   {
     "id": 111,
@@ -1873,11 +1927,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "重建场景供机器人在物理沙盒中预演程序，核查任务与安全条件，再决定是否执行。",
     "positions": [
       {
-        "code": "34fc",
+        "code": "24fc",
         "label": "RehearseBot"
       }
     ],
-    "note": "取按任务条件保存和检索成功修复方案的技能库。跨回合复用是系统设计，论文未单独量化技能复用的增益。"
+    "note": "取按任务条件保存和检索成功修复方案的技能库。跨回合复用是系统设计，论文未单独量化技能复用的增益。 RehearseBot · 按储存并复用已验证的几何修复程序标注。技能库复用收益尚未单独量化。"
   },
   {
     "id": 112,
@@ -1891,11 +1945,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "利用仿真二元奖励学习多轮物理代码控制，处理轨迹分支。",
     "positions": [
       {
-        "code": "33tc",
+        "code": "23tc",
         "label": "Phycoder"
       }
     ],
-    "note": "按多轮代码执行配置归类。模型将观测转为可执行的六自由度运动片段，利用执行反馈继续生成动作。SPARK 是其强化学习训练框架。"
+    "note": "按多轮代码执行配置归类。模型将观测转为可执行的六自由度运动片段，利用执行反馈继续生成动作。SPARK 是其强化学习训练框架。 Phycoder · 读取前次执行回执并重拟六自由度空间航点。有限长度的上下文仍能支持修订。（图 2、物理执行循环）"
   },
   {
     "id": 113,
@@ -1913,7 +1967,7 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
         "label": "PACE"
       }
     ],
-    "note": "按 π0.5 跨任务更新的配置归类。编程智能体用诊断工具设计回放规则，执行动作的仍是经过持续微调的神经策略。"
+    "note": "按 π0.5 跨任务更新的配置归类。编程智能体用诊断工具设计回放规则，执行动作的仍是经过持续微调的神经策略。 PACE · 取基于交互回放更新并再次运行的 π0.5 策略。编程诊断工具不直接执行控制。"
   },
   {
     "id": 114,
@@ -1927,11 +1981,11 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "将真实轨迹和仿真经验转成多轮动作对话，贯通预训练、微调、强化学习和边缘推理。",
     "positions": [
       {
-        "code": "33t",
+        "code": "23t",
         "label": "SPAR"
       }
     ],
-    "note": "按原生位姿控制接口归类。模型用 JSON 表示相对末端位姿目标，支持显式推理与直接输出。结构化动作参数不等同于可执行程序。",
+    "note": "按原生位姿控制接口归类。模型用 JSON 表示相对末端位姿目标，支持显式推理与直接输出。结构化动作参数不等同于可执行程序。 SPAR · 遇阻可依据反馈修正动作方案。下层自行插值到达相对末端目标，推理开关不改变控制职责。（§2.1）",
     "repo": "https://github.com/manyuan97/spar"
   },
   {
@@ -1946,12 +2000,182 @@ h1{font-size:clamp(21px,1.89vw,32px);letter-spacing:-.6px;line-height:1.4}h2{fon
     "summary": "通过可重载的场景地图跨任务保存空间信息。",
     "positions": [
       {
-        "code": "34f",
+        "code": "24f",
         "label": "Nav-RUA"
       }
     ],
-    "note": "导航扩展。此处标记跨任务重载场景地图的配置。论文还报告了每回合清空地图的零样本评测，该评测不能单独证明跨回合记忆的收益。",
+    "note": "导航扩展。此处标记跨任务重载场景地图的配置。论文还报告了每回合清空地图的零样本评测，该评测不能单独证明跨回合记忆的收益。 Nav-RUA · 仅标记跨任务重载地图并指定空间目标的导航模式。每回合清图的基准不能证明跨回合收益。",
     "repo": "https://github.com/leilegelei1/nav-rua"
+  },
+  {
+    "id": 116,
+    "name": "SkillTree",
+    "title": "SkillTree: Explainable Skill-Based Deep Reinforcement Learning for Long-Horizon Control Tasks",
+    "authors": "Yongyan Wen, Siyuan Li, Rongchang Zuo, Lei Yuan, Hangyu Mao, Peng Liu",
+    "url": "https://arxiv.org/abs/2411.12173",
+    "summary": "每隔 h 步，决策树按当前状态给出技能编号的分布，代码本取出技能嵌入，低层负责运动。",
+    "year": "2024",
+    "source": "arXiv:2411.12173",
+    "positions": [
+      {
+        "code": "31t",
+        "label": "SkillTree"
+      }
+    ],
+    "note": "SkillTree · 编号指已学习、可复用的技能，不要求有自然语言名称。只标部署选择器，不含训练更新。（算法 1 第 3–6 行，Kitchen 实验）"
+  },
+  {
+    "id": 117,
+    "name": "BUDS",
+    "title": "Bottom-Up Skill Discovery from Unsegmented Demonstrations for Long-Horizon Robot Manipulation",
+    "authors": "Yifeng Zhu, Peter Stone, Yuke Zhu",
+    "url": "https://arxiv.org/abs/2109.13841",
+    "summary": "从当前多模态状态预测技能编号和潜在子目标，低层感觉运动策略再产生动作。",
+    "year": "2021",
+    "source": "arXiv:2109.13841",
+    "positions": [
+      {
+        "code": "31t",
+        "label": "BUDS"
+      }
+    ],
+    "note": "BUDS · 只看元控制器。潜在子目标没有显式指定位姿或逐时刻控制量。若把每次技能切换都算重规划，会与 X3 混淆。（图 2、§III-C，Real-Kitchen 实验）"
+  },
+  {
+    "id": 118,
+    "name": "MP3-BB",
+    "title": "MP3: Movement Primitive-Based (Re-)Planning Policy",
+    "authors": "Fabian Otto, Hongyi Zhou, Onur Celik, Ge Li, Rudolf Lioutikov, Gerhard Neumann",
+    "url": "https://arxiv.org/abs/2306.12729",
+    "summary": "在起点一次生成覆盖整回合的期望位置和速度轨迹，由下层跟踪。",
+    "year": "2023",
+    "source": "arXiv:2306.12729",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "MP3-BB"
+      }
+    ],
+    "note": "MP3-BB · 仅限 k=T 的 MP3-BB。论文另有中途重规划版。底层反馈跟踪不能替代上层重规划的证据。（§3.2、§3.5 Black-Box Setting、§4.1–4.2）"
+  },
+  {
+    "id": 119,
+    "name": "TCE",
+    "title": "Open the Black Box: Step-based Policy Updates for Temporally-Correlated Episodic Reinforcement Learning",
+    "authors": "Ge Li, Hongyi Zhou, Dominik Roth, Serge Thilges, Fabian Otto, Rudolf Lioutikov, Gerhard Neumann",
+    "url": "https://arxiv.org/abs/2401.11437",
+    "summary": "从初态采样运动基元参数，生成按时间索引的位置和速度序列，由 PD 控制器跟踪。",
+    "year": "2024",
+    "source": "arXiv:2401.11437",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "TCE"
+      }
+    ],
+    "note": "TCE · 仅取固定策略执行。标题中的逐步更新指训练估计，不能据此断言执行时逐步重拟轨迹。（算法 1 第 3–6 行、§5 和 §5.1）"
+  },
+  {
+    "id": 120,
+    "name": "CLIPort",
+    "title": "CLIPort: What and Where Pathways for Robotic Manipulation",
+    "authors": "Mohit Shridhar, Lucas Manuelli, Dieter Fox",
+    "url": "https://arxiv.org/abs/2109.12098",
+    "summary": "将当前观测和语言指令映射到拾取与放置两个位姿，底层原语负责具体运动。",
+    "year": "2021",
+    "source": "arXiv:2109.12098",
+    "positions": [
+      {
+        "code": "21t",
+        "label": "CLIPort"
+      }
+    ],
+    "note": "CLIPort · 一个拾放原语含两个位姿，未给出整项任务的长期方案。每次拾放后重新观测。（§3.1 式 1，附录关于执行限制的讨论）"
+  },
+  {
+    "id": 121,
+    "name": "Transporter Nets",
+    "title": "Transporter Networks: Rearranging the Visual World for Robotic Manipulation",
+    "authors": "Andy Zeng, Pete Florence, Jonathan Tompson, Stefan Welker, Jonathan Chien, Maria Attarian, Travis Armstrong, Ivan Krasin, Dan Duong, Ayzaan Wahid, Vikas Sindhwani, Johnny Lee",
+    "url": "https://arxiv.org/abs/2010.14406",
+    "summary": "用当前俯视观测选择抓取点，再通过特征匹配选放置位姿。",
+    "year": "2020",
+    "source": "arXiv:2010.14406",
+    "positions": [
+      {
+        "code": "21t",
+        "label": "Transporter Nets"
+      }
+    ],
+    "note": "Transporter Nets · 限定拾放模式。给定空间动作参数后，下层实现运动。与 CLIPort 组成无语言和语言条件对照。（§3.1 式 1、§3.2–3.3）"
+  },
+  {
+    "id": 122,
+    "name": "Zero-Shot Planners",
+    "title": "Language Models as Zero-Shot Planners: Extracting Actionable Knowledge for Embodied Agents",
+    "authors": "Wenlong Huang, Pieter Abbeel, Deepak Pathak, Igor Mordatch",
+    "url": "https://arxiv.org/abs/2201.07207",
+    "summary": "语言模型将任务分解成环境允许的动作序列，生成完成后再评估能否在场景中执行。",
+    "year": "2022",
+    "source": "arXiv:2201.07207",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "Zero-Shot Planners"
+      }
+    ],
+    "note": "Zero-Shot Planners · 在文本中逐句生成动作并不等于看到真实执行反馈。只把 VirtualHome 的符号动作当作技能级操作。（算法 1、图 3、表 1）"
+  },
+  {
+    "id": 123,
+    "name": "LLM+P",
+    "title": "LLM+P: Empowering Large Language Models with Optimal Planning Proficiency",
+    "authors": "Bo Liu, Yuqian Jiang, Xiaohan Zhang, Qiang Liu, Shiqi Zhang, Joydeep Biswas, Peter Stone",
+    "url": "https://arxiv.org/abs/2304.11477",
+    "summary": "语言模型将场景转换成 PDDL，规划器在执行前求出抓取、移动、放置等符号动作序列。",
+    "year": "2023",
+    "source": "arXiv:2304.11477",
+    "positions": [
+      {
+        "code": "32f",
+        "label": "LLM+P"
+      }
+    ],
+    "note": "LLM+P · 仅限规划层。图 2 说明规划结果，不据此声称真实机械臂完成了全过程。（图 1、图 2，Tidy-Up 示例）"
+  },
+  {
+    "id": 124,
+    "name": "MAPLE",
+    "title": "Augmenting Reinforcement Learning with Behavior Primitives for Diverse Manipulation Tasks",
+    "authors": "Soroush Nasiriany, Huihan Liu, Yuke Zhu",
+    "url": "https://arxiv.org/abs/2110.03655",
+    "summary": "根据当前观测选择抓取、推等原语，并确定相应参数。原语控制器执行动作。",
+    "year": "2021",
+    "source": "arXiv:2110.03655",
+    "positions": [
+      {
+        "code": "31t",
+        "label": "MAPLE"
+      }
+    ],
+    "note": "MAPLE · 仅取选技能分支。原子动作分支不在此格，选择周期按一次上层决策计。（§3.2–3.3，图 2）"
+  },
+  {
+    "id": 125,
+    "name": "CNP3O",
+    "title": "Bridging the gap between Learning-to-plan, Motion Primitives and Safe Reinforcement Learning",
+    "authors": "Piotr Kicki, Davide Tateo, Puze Liu, Jonas Günster, Jan Peters, Krzysztof Walas",
+    "url": "https://proceedings.mlr.press/v270/kicki25a.html",
+    "summary": "规划器确定关节路径及时间参数化，真机插值、跟踪轨迹。",
+    "year": "2024",
+    "source": "CoRL 2024",
+    "positions": [
+      {
+        "code": "12t",
+        "label": "CNP3O"
+      }
+    ],
+    "note": "CNP3O · 只覆盖一次击球。时间样条决定参考时序，不能从控制频率推断，也不代表整场比赛。（式 1、附录 Air Hockey real robot deployment 及 time B-spline）"
   }
 ]
 </script>
@@ -1962,11 +2186,11 @@ const marks={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',list:'
 const icon=s=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[s]+'"/></svg>';
 const initial='<!doctype html>\n'+document.documentElement.outerHTML;
 all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
-const X=['','步级反应映射','单次规划','回合内多轮闭环','跨回合部署演进'],xs=['','当前观测驱动动作','先生成计划或目标','执行中反复观察与纠偏','经验改变后续部署'],Y=['','隐式神经动作','神经与显式混合','显式符号与几何'],ys=['','端到端动作策略','规划与底层策略','代码与空间约束'],mode={f:'冻结免训练',t:'专用后训练',d:'双态'},titles={31:'单步几何映射',32:'空间定位与代码规划',33:'RUA 与工具调用',34:'积累可复用技能',21:'空间与关键帧策略',22:'子任务规划与约束',23:'策略编排与动态切换',24:'复用轨迹与重建场景',11:'原生 VLA 与动作策略',12:'推理与轨迹生成',13:'长上下文与自主纠偏',14:'跨轮更新策略权重'},cols=['','#485e76','#b86a08','#cd5014','#b3274b'];
+const X=['','步级反应','计划驱动','回合内自适应','跨回合演进'],xs=['','按当前状态直接选择','按预定方案执行','重选、修订或重试','经验影响后续回合'],Y=['','时序控制','运动目标与约束','任务与技能'],ys=['','下层跟踪参考量','下层安排运动时序','下层选择运动方案'],mode={f:'免专训',t:'机器人专训',d:'双态'},titles={31:'即时技能选择',32:'预定技能序列',33:'技能调整与恢复',34:'复用或更新技能',21:'关键位姿',22:'几何规划与约束',23:'调整目标与路径',24:'复用几何经验',11:'状态到控制',12:'定时计划',13:'纠偏与重试',14:'更新策略或示范'},cols=['','#485e76','#b86a08','#cd5014','#b3274b'];
 const state={a:'',code:false,tab:'map',order:'id',dir:1},source=JSON.parse($('seed').textContent),panel=$('panel');
 let db=source.slice(),visible=[],timer,changed=false;
 const opts=(obj,value)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'" '+(k==value?'selected':'')+'>'+esc(v)+'</option>').join('');
-const xopts=X.map((t,i)=>i?'X'+i+'  '+t:'全部时间跨度'),yopts=Y.map((t,i)=>i?'Y'+i+'  '+t:'全部表征基底');
+const xopts=X.map((t,i)=>i?'X'+i+'  '+t:'全部决策机制'),yopts=Y.map((t,i)=>i?'Y'+i+'  '+t:'全部控制层级');
 $('x').innerHTML=opts(xopts,0);$('y').innerHTML=opts(yopts,0);
 const badge=c=>'<i class="dot '+c[2]+'"></i>',code=c=>c.endsWith('c')?'<span class="code">&lt;/&gt;</span>':'',coord=c=>'X'+c[1]+' × Y'+c[0],at=i=>db.find(r=>r.id===+i),loc=p=>'<span title="'+esc(p.label+' · '+mode[p.code[2]])+'" class="loc y'+p.code[0]+'">'+badge(p.code)+coord(p.code)+code(p.code)+'</span>';
 const clean=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/π/g,'pi').replace(/[\s_·\-–.]/g,'');
@@ -1974,18 +2198,18 @@ function years(){const year=$('year').value;$('year').innerHTML='<option value="
 function draw(){
  const key=$('q').value.trim().split(/\s+/).map(clean),x=+$('x').value,y=+$('y').value,yr=$('year').value,scope=$('scope').value;
  const match=p=>(!x||x==p.code[1])&&(!y||y==p.code[0])&&(!state.a||state.a==p.code[2])&&(!state.code||p.code.endsWith('c'));
- const items=db.filter(r=>!yr||r.year===yr).filter(r=>{const txt=clean([r.name,r.id,r.title,r.authors,r.source,r.url,r.summary,r.alias,...r.positions.map(p=>p.label)].join(' '));return key.every(k=>k==="ora"?clean(r.name)==="ora":txt.includes(k))});
+ const items=db.filter(r=>!yr||r.year===yr).filter(r=>{const txt=clean([r.name,r.id,r.title,r.authors,r.source,r.url,r.summary,r.alias,r.pending,...r.positions.map(p=>p.label)].join(' '));return key.every(k=>k==="ora"?clean(r.name)==="ora":txt.includes(k))});
  const mapped=items.filter(r=>r.positions.some(match)),extra=x||y||state.a||state.code?[]:items.filter(r=>!r.positions.length);
- visible=(scope==='other'?extra:scope==='mapped'?mapped:mapped.concat(extra)).slice().sort((a,b)=>(state.order==='id'?a.id-b.id:((+a.year||0)-(+b.year||0)))*state.dir||a.id-b.id);
- const ct=db.filter(r=>r.positions.length).length;
+ visible=(scope==='pending'?mapped.concat(extra).filter(r=>r.pending):scope==='other'?extra.filter(r=>!r.pending):scope==='mapped'?mapped:mapped.concat(extra)).slice().sort((a,b)=>(state.order==='id'?a.id-b.id:((+a.year||0)-(+b.year||0)))*state.dir||a.id-b.id);
+ document.querySelector('[data-filter=d]').hidden=!db.some(r=>r.positions.some(p=>p.code[2]==='d'));const ct=db.filter(r=>r.positions.length).length;
  $('stats').innerHTML='<span><strong>'+ct+'</strong>项工作</span><span><strong>'+db.length+'</strong>条来源</span>';
  $('mapArea').hidden=state.tab!=='map';$('mapTab').classList.toggle('on',state.tab==='map');$('tableTab').classList.toggle('on',state.tab==='table');
  $('mapTab').setAttribute('aria-pressed',state.tab==='map');$('tableTab').setAttribute('aria-pressed',state.tab==='table');
- $('result').innerHTML='<span class="filtermark">'+(state.tab==='map'?'匹配 '+mapped.length+' / '+ct+' 项工作':'显示 '+visible.length+' / '+db.length+' 条来源')+'</span>'+(extra.length&&$('q').value&&state.tab==='map'?'<button class="plain" id="more">另有 '+extra.length+' 条补充资料 ↗</button>':'');
+ $('result').innerHTML='<span class="filtermark">'+(state.tab==='map'?'匹配 '+mapped.length+' / '+ct+' 项工作':'显示 '+visible.length+' / '+db.length+' 条来源')+'</span>'+(extra.length&&$('q').value&&state.tab==='map'?'<button class="plain" id="more">另有 '+extra.length+' 条未入图来源 ↗</button>':'');
  if($('more'))$('more').onclick=()=>switchView('table','all');
  $('feature').hidden=!at(96)||at(96).name!=='Ora';
  all('[data-filter]').forEach(el=>{let b=el.dataset.filter==='c'?state.code:el.dataset.filter===state.a;el.classList.toggle('active',b);el.setAttribute('aria-pressed',b)});
- let html='<div class="corner"><span>反馈时间跨度 →</span><span>表征基底 ↓</span></div>';
+ let html='<div class="corner"><span>决策机制 →</span><span>控制层级 ↓</span></div>';
  for(let i=1;i<=4;i++)html+='<button class="axis '+(i===x?'sel':'')+'" data-x="'+i+'" style="--x:'+cols[i]+'"><span><b>X'+i+'</b>'+X[i]+'</span><small>'+xs[i]+'</small></button>';
  for(let j=3;j>=1;j--){
  html+='<button class="side y'+j+(j===y?' sel':'')+'" data-y="'+j+'"><b>Y'+j+'</b><strong>'+Y[j]+'</strong><small>'+ys[j]+'</small></button>';
@@ -1997,12 +2221,12 @@ function draw(){
  const tag='<button class="tag '+c[2]+(r.id===96?' ora':'')+'" data-id="'+r.id+'" title="'+tt+'">'+badge(c)+esc(p.label)+code(c)+'</button>';
  if(r.id===96)tags.unshift(tag);else tags.push(tag)}
  let inactive=(y&&j!=y)||(x&&i!=x);
- html+='<div class="cell y'+j+(inactive?' off':'')+(y===j&&i===x?' sel':'')+'"><div class="mobile">X'+i+'　'+X[i]+'</div><button class="celltitle" data-cell="'+k+'" title="筛选 '+coord(k)+'"><span>'+titles[k]+'</span><small>'+ids.size+'</small></button><div class="chips">'+(tags.join('')||(k==='31'&&!db.some(r=>r.positions.some(p=>p.code.startsWith(k)))?'<div class="vacant">暂未收录这一组合的工作。</div>':'<div class="empty">'+(inactive?'—':'暂无匹配工作')+'</div>'))+'</div></div>'
+ html+='<div class="cell y'+j+(inactive?' off':'')+(y===j&&i===x?' sel':'')+'"><div class="mobile">X'+i+'　'+X[i]+'</div><button class="celltitle" data-cell="'+k+'" title="筛选 '+coord(k)+'"><span>'+titles[k]+'</span><small>'+tags.length+'</small></button><div class="chips">'+(tags.join('')||(k==='31'&&!db.some(r=>r.positions.some(p=>p.code.startsWith(k)))?'<div class="vacant">暂未收录这一组合的工作。</div>':'<div class="empty">'+(inactive?'—':'暂无匹配工作')+'</div>'))+'</div></div>'
  }}
  $('board').innerHTML=html;
  $('n').textContent=visible.length+' 条';$('copy').disabled=$('csv').disabled=!visible.length;
  all('[data-sort]').forEach(b=>b.textContent=(b.dataset.sort==='id'?'编号':'年份')+(state.order===b.dataset.sort?(state.dir===1?' ↑':' ↓'):' ↕'));
- $('rows').innerHTML=visible.map(r=>'<tr><td class="refno">['+r.id+']</td><td><button class="topic" data-id="'+r.id+'">'+esc(r.name)+'</button></td><td>'+esc(r.year)+'</td><td><div class="pub">'+esc(r.title)+'</div><div class="sub">'+esc(shortAuthor(r))+'　'+esc(r.source)+'</div></td><td>'+(r.positions.map(loc).join('')||'<span class="muted">补充资料</span>')+'</td><td>'+esc(r.summary)+'</td><td><a class="outside" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">原文 '+icon('out')+'</a></td></tr>').join('')||'<tr><td colspan="7" class="nores">当前筛选没有匹配的文献。 <button class="spot" id="clear">清除筛选</button></td></tr>';
+ $('rows').innerHTML=visible.map(r=>'<tr><td class="refno">['+r.id+']</td><td><button class="topic" data-id="'+r.id+'">'+esc(r.name)+'</button></td><td>'+esc(r.year)+'</td><td><div class="pub">'+esc(r.title)+'</div><div class="sub">'+esc(shortAuthor(r))+'　'+esc(r.source)+'</div></td><td>'+(r.positions.map(loc).join('')+(r.pending?'<span class="muted"> 待核</span>':'')||'<span class="muted">补充资料</span>')+'</td><td>'+esc(r.summary)+'</td><td><a class="outside" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">原文 '+icon('out')+'</a></td></tr>').join('')||'<tr><td colspan="7" class="nores">当前筛选没有匹配的文献。 <button class="spot" id="clear">清除筛选</button></td></tr>';
  if($('clear'))$('clear').onclick=reset;$('tablebox').scrollTop=0;
 }
 function shortAuthor(r){let a=r.authors.split(', ');return a.length>3?a.slice(0,3).join(', ')+', et al.':r.authors}
@@ -2010,9 +2234,9 @@ function ref(r){return '['+r.id+'] '+shortAuthor(r).replace(/\.$/,'')+'. '+r.tit
 function reset(){state.a='';state.code=false;$('x').value=$('y').value='0';$('q').value=$('year').value='';$('scope').value=state.tab==='table'?'all':'mapped';draw()}
 function switchView(tab,scope){state.tab=tab;$('scope').value=scope||(tab==='table'?'all':'mapped');draw();window.scrollTo(0,0)}
 $('mapTab').onclick=()=>switchView('map');$('tableTab').onclick=()=>switchView('table');$('reset').onclick=reset;
-$('q').oninput=draw;for(let id of ['year','x','y'])$(id).onchange=()=>{if(id!=='year'&&$('scope').value==='other')$('scope').value='mapped';draw()};
-$('scope').onchange=()=>{if($('scope').value==='other'){state.a='';state.code=false;$('x').value=$('y').value='0'}draw()};
-all('[data-filter]').forEach(b=>b.onclick=()=>{const m=b.dataset.filter;if(m==='c')state.code=!state.code;else state.a=state.a===m?'':m;if($('scope').value==='other')$('scope').value='mapped';draw()});
+$('q').oninput=draw;for(let id of ['year','x','y'])$(id).onchange=()=>{if(id!=='year'&&['pending','other'].includes($('scope').value))$('scope').value='mapped';draw()};
+$('scope').onchange=()=>{if(['pending','other'].includes($('scope').value)){state.a='';state.code=false;$('x').value=$('y').value='0'}draw()};
+all('[data-filter]').forEach(b=>b.onclick=()=>{const m=b.dataset.filter;if(m==='c')state.code=!state.code;else state.a=state.a===m?'':m;if(['pending','other'].includes($('scope').value))$('scope').value='mapped';draw()});
 all('[data-sort]').forEach(b=>b.onclick=()=>{state.dir=state.order===b.dataset.sort?-state.dir:b.dataset.sort==='id'?1:-1;state.order=b.dataset.sort;draw()});
 $('board').onclick=e=>{let b=e.target.closest('button');if(!b)return;let {x,y,cell}=b.dataset;if(!x&&!y&&!cell)return;
  if(cell){let same=$('x').value===cell[1]&&$('y').value===cell[0];$('x').value=same?'0':cell[1];$('y').value=same?'0':cell[0]}
@@ -2026,17 +2250,17 @@ function notify(msg){clearTimeout(timer);$('toast').hidden=true;let t=panel.open
 function detail(r){
  if(!r)return;
  const explain={'14':'跨回合保留的是用于更新神经策略的恢复数据。'};
- pop(r.name,'<div class="badge">['+r.id+']　'+esc(r.year)+'　'+esc(r.source)+'</div><h3 style="margin-top:7px">'+esc(r.title)+'</h3><p class="blurb">'+esc(r.summary)+'</p><div class="sect">图谱位置</div>'+(r.positions.map(p=>'<div class="posdetail y'+p.code[0]+'"><b>'+esc(p.label)+'　'+coord(p.code)+'</b><div>'+X[p.code[1]]+' / '+Y[p.code[0]]+' / '+mode[p.code[2]]+(p.code.endsWith('c')?' / 代码载体':'')+'</div>'+(r.id===96&&explain[p.code.slice(0,2)]?'<p>'+explain[p.code.slice(0,2)]+'</p>':'')+'</div>').join('')||'补充资料，未放入主图')+(r.note?'<p class="tip">'+esc(r.note)+'</p>':'')+'<div class="sect">作者或团队</div><div class="muted">'+esc(shortAuthor(r))+'</div>'+(r.authors.split(', ').length>3?'<details><summary>全部作者</summary>'+esc(r.authors)+'</details>':'')+'<footer><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" class="btn primary">'+(r.id===96?'Agentic DAgger':'查看原文')+icon('out')+'</a>'+(r.repo?'<a class="btn" href="'+esc(r.repo)+'" target="_blank" rel="noopener noreferrer">代码库</a>':'')+'<button id="one" class="btn">复制引用</button><button class="plain" id="edit">编辑</button></footer>');
+ pop(r.name,'<div class="badge">['+r.id+']　'+esc(r.year)+'　'+esc(r.source)+'</div><h3 style="margin-top:7px">'+esc(r.title)+'</h3><p class="blurb">'+esc(r.summary)+'</p><div class="sect">图谱位置</div>'+(r.positions.map(p=>'<div class="posdetail y'+p.code[0]+'"><b>'+esc(p.label)+'　'+coord(p.code)+'</b><div>'+X[p.code[1]]+' / '+Y[p.code[0]]+' / '+mode[p.code[2]]+(p.code.endsWith('c')?' / 代码载体':'')+'</div>'+(r.id===96&&explain[p.code.slice(0,2)]?'<p>'+explain[p.code.slice(0,2)]+'</p>':'')+'</div>').join('')||(r.pending?'':'补充资料，未放入主图'))+(r.pending?'<p>待核配置　'+esc(r.pending)+'</p>':'')+(r.note?'<p class="tip">'+esc(r.note)+'</p>':'')+'<div class="sect">作者或团队</div><div class="muted">'+esc(shortAuthor(r))+'</div>'+(r.authors.split(', ').length>3?'<details><summary>全部作者</summary>'+esc(r.authors)+'</details>':'')+'<footer><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" class="btn primary">'+(r.id===96?'项目主页':'查看原文')+icon('out')+'</a>'+(r.repo?'<a class="btn" href="'+esc(r.repo)+'" target="_blank" rel="noopener noreferrer">代码库</a>':'')+'<button id="one" class="btn">复制引用</button><button class="plain" id="edit">编辑</button></footer>');
  $('one').onclick=()=>copyText(ref(r),1);$('edit').onclick=()=>edit(r)
 }
 $('feature').onclick=()=>detail(at(96));
-$('guide').onclick=()=>pop('如何读这张图','<h3>横轴 X　反馈时间跨度</h3>'+xs.slice(1).map((s,i)=>'<p><b>X'+(i+1)+'　'+X[i+1]+'</b>　'+s+'</p>').join('')+'<h3>纵轴 Y　表征与控制基底</h3>'+[3,2,1].map(i=>'<p><b>Y'+i+'　'+Y[i]+'</b>　'+ys[i]+'</p>').join('')+'<h3>圆点与边框　适配方式</h3><p>空心虚线表示冻结模型，实心表示专用训练，半实心表示同时涉及冻结与训练两种方式。&lt;/&gt; 标记以代码表达或执行控制的工作。</p><p class="tip">分类反映研究者对具体方法或实验配置的理解。同一来源的不同配置可以落在多个格子中。X4 包含跨回合经验复用及相关训练技术，未必都做过真机在线更新。图中按格统计，文献表按来源去重。项目和模型卡也收录在表中。</p>');
+$('guide').onclick=()=>pop('如何读这张图','<p>先选定一个决策模块和运行阶段。跨回合复用经验或更新参数归 X4。执行反馈触发任务方案修订或重试归 X3。其余按预定计划执行归 X2，直接按状态选技能或动作归 X1。底层跟踪纠偏不算任务重规划。</p><h3>横轴 X　决策机制</h3>'+xs.slice(1).map((s,i)=>'<p><b>X'+(i+1)+'　'+X[i+1]+'</b>　'+s+'</p>').join('')+'<p>只指定技能或任务结果归 Y3。给出位姿或空间约束，由下层决定运动时间归 Y2。给出与时间对应的控制参考量归 Y1。代码按实际控制内容归类。</p><h3>纵轴 Y　控制层级</h3>'+[3,2,1].map(i=>'<p><b>Y'+i+'　'+Y[i]+'</b>　'+ys[i]+'</p>').join('')+'<h3>圆点与边框　训练方式</h3><p>空心表示所选决策模块免机器人专训，实心表示经历过机器人专训，部署时冻结仍算专训。半实心兼容旧版双态记录，新增记录请分开标注。&lt;/&gt; 标记以代码表达或执行控制的工作。</p><p class="tip">分类反映研究者对具体方法或实验配置的理解。同一来源的不同配置可以落在多个格子中。X4 包含跨回合经验复用及相关训练技术，未必都做过真机在线更新。图中按格统计，文献表按来源去重。项目和模型卡也收录在表中。</p>');
 
 
 function saveAs(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 async function copyText(txt,n){try{await navigator.clipboard.writeText(txt);notify('已复制 '+n+' 条引用')}catch{let t=document.createElement('textarea');t.value=txt;(panel.open?panel:document.body).append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();if(ok)notify('已复制 '+n+' 条引用');else{pop('复制引用','<textarea id="manual" rows="10" readonly></textarea>');$('manual').value=txt;$('manual').select()}}}
 $('copy').onclick=()=>copyText(visible.map(ref).join('\r\n'),visible.length);
-$('csv').onclick=()=>{let rows=[['编号','名称','标题','作者','年份','来源','位置（Y/X）','适配方式','控制形式','简介','原文','代码库','备注'],...visible.map(r=>[r.id,r.name,r.title,r.authors,r.year,r.source,r.positions.map(p=>'Y'+p.code[0]+' / X'+p.code[1]+' '+p.label).join('；')||'补充资料',r.positions.map(p=>mode[p.code[2]]).join('；'),r.positions.map(p=>p.code.endsWith('c')?'代码':'其他').join('；'),r.summary,r.url,r.repo,r.note])];saveAs('机器人控制文献表.csv','\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,a=>"'"+a).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('csv').onclick=()=>{let rows=[['编号','名称','标题','作者','年份','来源','位置（Y/X）','训练方式','控制形式','简介','原文','代码库','备注','待核配置'],...visible.map(r=>[r.id,r.name,r.title,r.authors,r.year,r.source,r.positions.map(p=>'Y'+p.code[0]+' / X'+p.code[1]+' '+p.label).join('；')||(r.pending?'待核':'补充资料'),r.positions.map(p=>mode[p.code[2]]).join('；'),r.positions.map(p=>p.code.endsWith('c')?'代码':'其他').join('；'),r.summary,r.url,r.repo,r.note,r.pending])];saveAs('机器人控制文献表.csv','\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,a=>"'"+a).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 function update(items){db=items;changed=true;$('dirty').hidden=false;years();reset()}
 const validLink=u=>{try{return /^https?:\/\//i.test(u)&&['https:','http:'].includes(new URL(u).protocol)}catch{return false}};
 function validate(rows){
@@ -2063,8 +2287,8 @@ $('upload').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.val
 function edit(r){
  const current=r||{id:Math.max(0,...db.map(d=>d.id))+1,positions:[],year:String(new Date().getFullYear())};
  function field(k,label,req=true,ty='text'){return '<label>'+label+'<input type="'+ty+'" name="'+k+'" value="'+esc(current[k]||'')+'" '+(req?'required':'')+'></label>'}
- pop(r?'编辑文献 ['+r.id+']':'新增文献','<form id="editor"><div class="flex"><div class="grow">'+field('name','图中简称')+'</div><div class="narrow">'+field('year','年份')+'</div></div>'+field('title','文献标题')+field('authors','作者或团队')+field('source','发表来源或 arXiv 编号')+field('url','原文链接',true,'url')+'<label>核心思路<textarea rows="2" name="summary" required>'+esc(current.summary)+'</textarea></label><div class="spread"><b>图谱位置</b><button id="addPos" type="button" class="btn compact">＋ 添加位置</button></div><small class="muted">没有位置的条目只在补充资料中展示。可设置多个位置。</small><div id="positions"></div><details><summary>关键词、代码链接与备注</summary>'+field('alias','检索别名',false)+field('repo','代码仓库',false,'url')+field('note','备注',false)+'</details><div class="muted">保存后请导出新版 HTML 以保留更改。</div><footer><button class="btn primary">保存到本页</button><button type="button" id="cancel" class="btn">取消</button>'+(r?'<button class="plain red" type="button" id="delete">移除文献</button>':'')+'</footer></form>');
- function add(p){let el=document.createElement('div');el.className='line pos';let c=p?.code||((+$('y').value||1)+''+(+$('x').value||1)+(state.a||'t')+(state.code?'c':''));el.innerHTML='<div class="flex wrapline"><select class="grow" aria-label="表征基底">'+opts(yopts,c[0])+'</select><select class="grow" aria-label="反馈跨度">'+opts(xopts,c[1])+'</select></div><div class="flex"><input class="grow" aria-label="格内别名" placeholder="默认用图中简称" value="'+esc(p&&p.label!==current.name?p.label:'')+'"><select aria-label="适配">'+opts(mode,c[2])+'</select><label><input type="checkbox" '+(c.endsWith('c')?'checked':'')+'>代码</label><button type="button" aria-label="移除位置" class="red">'+icon('close')+'</button></div>';el.querySelectorAll('.grow option:first-child').forEach(o=>o.remove());el.querySelector('button').onclick=()=>el.remove();$('positions').append(el)}
+ pop(r?'编辑文献 ['+r.id+']':'新增文献','<form id="editor"><div class="flex"><div class="grow">'+field('name','图中简称')+'</div><div class="narrow">'+field('year','年份')+'</div></div>'+field('title','文献标题')+field('authors','作者或团队')+field('source','发表来源或 arXiv 编号')+field('url','原文链接',true,'url')+'<label>核心思路<textarea rows="2" name="summary" required>'+esc(current.summary)+'</textarea></label><div class="spread"><b>图谱位置</b><button id="addPos" type="button" class="btn compact">＋ 添加位置</button></div><small class="muted">无位置的条目列为补充资料，填写待核配置后可在待核列表查看。可设置多个位置。</small><div id="positions"></div><details><summary>关键词、代码链接与备注</summary>'+field('alias','检索别名',false)+field('repo','代码仓库',false,'url')+field('note','备注',false)+field('pending','待核配置与缺失证据',false)+'</details><div class="muted">保存后请导出新版 HTML 以保留更改。</div><footer><button class="btn primary">保存到本页</button><button type="button" id="cancel" class="btn">取消</button>'+(r?'<button class="plain red" type="button" id="delete">移除文献</button>':'')+'</footer></form>');
+ function add(p){let el=document.createElement('div');el.className='line pos';let c=p?.code||((+$('y').value||1)+''+(+$('x').value||1)+(state.a||'t')+(state.code?'c':''));el.innerHTML='<div class="flex wrapline"><select class="grow" aria-label="控制层级">'+opts(yopts,c[0])+'</select><select class="grow" aria-label="决策机制">'+opts(xopts,c[1])+'</select></div><div class="flex"><input class="grow" aria-label="格内别名" placeholder="默认用图中简称" value="'+esc(p&&p.label!==current.name?p.label:'')+'"><select aria-label="训练方式">'+opts(mode,c[2])+'</select><label><input type="checkbox" '+(c.endsWith('c')?'checked':'')+'>代码</label><button type="button" aria-label="移除位置" class="red">'+icon('close')+'</button></div>';el.querySelectorAll('.grow option:first-child').forEach(o=>o.remove());el.querySelector('button').onclick=()=>el.remove();$('positions').append(el)}
  current.positions.forEach(add);if(!r)add();$('addPos').onclick=()=>add();$('cancel').onclick=()=>r?detail(r):panel.close();
  if(r)$('delete').onclick=()=>{if(db.length<=1)return notify('至少保留一条来源');if(confirm('从当前页面移除 '+r.name+'？')){panel.close();update(db.filter(v=>v!==r));notify('已移除，原文件没有改变')}};
  $('editor').onsubmit=e=>{e.preventDefault();const obj=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));const ps=all('.pos').map(el=>{let [y,x,m]=el.querySelectorAll('select');return {label:el.querySelector('input').value.trim()||obj.name,code:y.value+x.value+m.value+(el.querySelector('[type=checkbox]').checked?'c':'')}});
